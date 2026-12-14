@@ -844,7 +844,7 @@ body.bm-fullscreen { overflow: hidden; }
 .bm-tokens, .bm-pings { position: absolute; left: 0; top: 0; }
 /* tokens: o deslize ao soltar tem uma rampa de velocidade (sai rápido, freia no fim) */
 .bm-token { position: absolute; box-sizing: border-box; padding: 4px; transition: left .42s var(--ease-ramp), top .42s var(--ease-ramp), opacity .35s ease, filter .35s ease; }
-.bm-token.arrastando { transition: none; z-index: 5; filter: drop-shadow(0 10px 14px rgba(0, 0, 0, .7)); cursor: grabbing; }
+.bm-token.arrastando { transition: left .09s ease-out, top .09s ease-out; z-index: 5; filter: drop-shadow(0 10px 14px rgba(0, 0, 0, .7)); cursor: grabbing; }
 .bm-token.movel { cursor: grab; }
 .bm-tk-img { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; border-radius: 50%; background: #2b2721 center/cover no-repeat; border: 3px solid #9a9da2; box-shadow: 0 3px 8px rgba(0, 0, 0, .7), inset 0 0 0 2px rgba(0, 0, 0, .5); font: 900 1.6rem var(--f-idx); color: #fff; transition: transform .3s var(--ease-ramp), box-shadow .2s; }
 .bm-token.tipo-pc .bm-tk-img { border-color: #e8e1d2; }
@@ -895,6 +895,14 @@ body.bm-fullscreen { overflow: hidden; }
 .bm-med-ponto { fill: #ffe08a; stroke: #3a2a10; stroke-width: 2px; }
 .bm-med-linha.ok { stroke: #7fe08a; } .bm-med-linha.corrida { stroke: #ffcf5a; } .bm-med-linha.longe { stroke: #ff6a5a; }
 .bm-med-ponto.ok { fill: #7fe08a; } .bm-med-ponto.corrida { fill: #ffcf5a; } .bm-med-ponto.longe { fill: #ff6a5a; }
+.cat-deus { grid-column: 1 / -1; border: 1px solid rgba(160, 122, 34, .45); border-left: 4px solid #a07a22; background: rgba(160, 122, 34, .08); border-radius: 10px; padding: 10px 14px; display: grid; gap: 4px; }
+.cat-deus small { opacity: .75; } .cat-deus p { margin: 2px 0 0; line-height: 1.45; } .cat-deus em { font-style: normal; font-weight: 700; color: #a07a22; }
+.cat-grupo { grid-column: 1 / -1; margin: 12px 0 0; font-size: .82rem; letter-spacing: .06em; text-transform: uppercase; color: #a07a22; border-bottom: 1px solid rgba(160, 122, 34, .35); padding-bottom: 4px; }
+.cat-grupo:first-child { margin-top: 0; }
+.bm-med-ponta { fill: #ffe08a; stroke: rgba(0,0,0,.55); stroke-width: 1px; filter: drop-shadow(0 0 3px rgba(0, 0, 0, .9)); }
+.bm-med-ponta.ok { fill: #7fe08a; } .bm-med-ponta.corrida { fill: #ffcf5a; } .bm-med-ponta.longe { fill: #ff6a5a; }
+.bm-med-orig { fill: rgba(255, 224, 138, .08); stroke: rgba(255, 224, 138, .7); }
+.bm-med-orig.ok { stroke: rgba(127, 224, 138, .75); fill: rgba(127, 224, 138, .08); } .bm-med-orig.corrida { stroke: rgba(255, 207, 90, .75); } .bm-med-orig.longe { stroke: rgba(255, 106, 90, .75); fill: rgba(255, 106, 90, .08); }
 .bm-leitura { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 6; display: none; padding: .3rem .75rem; font-weight: 600; color: #ffe08a; background: rgba(10, 9, 8, .88); border: 1px solid #5a4520; border-radius: 6px; pointer-events: none; white-space: nowrap; }
 .bm-leitura.ok { color: #9ff0a8; border-color: #2f6b37; } .bm-leitura.corrida { color: #ffd77a; border-color: #7a5a1c; } .bm-leitura.longe { color: #ff8a7a; border-color: #7a2a20; }
 .bm-ping { position: absolute; width: 0; height: 0; pointer-events: none; }
@@ -1042,6 +1050,7 @@ body.bm-fullscreen { overflow: hidden; }
 .cat-req { display: block; font: 600 .78rem var(--f-ui); margin: 2px 0; }
 .cat-req.ok { color: #2f7a3a; } .cat-req.falta { color: var(--verm); }
 .cat-it.sem-req { opacity: .72; }
+.cat-topo [hidden] { display: none !important; }
 .cat-topo .chk { white-space: nowrap; font-size: .9rem; }
 .cl-auto { font-size: .85rem; color: #2f5d8a; background: #eef3f9; border-radius: 6px; padding: 4px 8px; justify-self: start; }
 
@@ -1528,6 +1537,247 @@ const PODERES = [
   ['Voar', '3', 'Astúcia', '5 rodadas', 'O alvo voa com Movimentação 12.', 'Veterano'],
   ['Zumbi', '3', 'Astúcia', '1 hora', 'Ergue e controla mortos-vivos.', 'Veterano'],
 ];
+
+/* ---------- Poderes de Semideus (categoria própria, com subcategoria por deidade) ----------
+   [nome, PP, alcance, duração, efeito, estágio, deidade] — alcance e duração são o padrão do texto; ajuste na carta se precisar */
+const SEMIDEUSES = [
+  {"k": "zeus", "nome": "Zeus", "titulo": "Senhor dos Céus", "extra": "", "grupo": "Os Olímpicos e Hades", "dom": ["Filho do Céu", "ignora penalidades por altura, vento e plataformas instáveis. Dano de queda é calculado como se a queda tivesse metade da altura. No reino de Hades, debaixo da terra, sofre −1 em Fé."]},
+  {"k": "hera", "nome": "Hera", "titulo": "Rainha do Olimpo", "extra": "Abençoados de Hera", "grupo": "Os Olímpicos e Hades", "dom": ["Guardião dos Juramentos", "sempre sabe quando uma promessa feita a ele ou na frente dele é quebrada. +2 em Intimidar e Persuadir para exigir que um juramento ou dever familiar seja cumprido. Complicação obrigatória: Obrigação Maior com Hera, ou Voto ligado à família."]},
+  {"k": "poseidon", "nome": "Poseidon", "titulo": "Senhor dos Mares", "extra": "", "grupo": "Os Olímpicos e Hades", "dom": ["Filho do Mar", "respira debaixo d'água, nada com +2 em Atletismo e não sofre com a pressão das profundezas. Só se molha se quiser. No mar, sempre sabe onde está e qual a profundidade. Conversa com cavalos, pégasos e criaturas marinhas. Quando está no ar, voando ou num avião, sofre −1 em Fé: Zeus não gosta."]},
+  {"k": "demeter", "nome": "Deméter", "titulo": "Senhora das Colheitas", "extra": "", "grupo": "Os Olímpicos e Hades", "dom": ["Mão Verde", "plantas florescem com o toque do semideus. +2 em Sobrevivência para achar comida e abrigo onde há vegetação. Sempre acerta a previsão do tempo do dia seguinte."]},
+  {"k": "atena", "nome": "Atena", "titulo": "Senhora da Sabedoria", "extra": "", "grupo": "Os Olímpicos e Hades", "dom": ["Olhos Cinzentos", "+1 em Testes de Astúcia, Batalha e Pesquisar. Sempre sabe o caminho até a saída mais próxima de qualquer construção onde já entrou."]},
+  {"k": "apolo", "nome": "Apolo", "titulo": "Senhor da Luz", "extra": "", "grupo": "Os Olímpicos e Hades", "dom": ["Filho do Sol", "+2 em Vigor contra doenças e venenos, +1 em Performance musical ou poética. Nunca perde a noção da hora enquanto há sol."]},
+  {"k": "artemis", "nome": "Ártemis", "titulo": "Senhora da Caça", "extra": "Caçadoras de Ártemis", "grupo": "Os Olímpicos e Hades", "dom": ["Juramento da Caçada", "enquanto mantém o voto, a Caçadora não envelhece. +2 em Sobrevivência para rastrear e +2 em Furtividade em ambiente selvagem. Complicação obrigatória: Voto Maior de renunciar ao amor romântico e servir Ártemis. Quebrar o voto encerra a imortalidade e os milagres."]},
+  {"k": "ares", "nome": "Ares", "titulo": "Senhor da Guerra", "extra": "", "grupo": "Os Olímpicos e Hades", "dom": ["Sangue de Guerra", "+2 em Intimidar. Sempre identifica a arma mais letal à vista e não sofre penalidade com armas improvisadas."]},
+  {"k": "hefesto", "nome": "Hefesto", "titulo": "Senhor da Forja", "extra": "", "grupo": "Os Olímpicos e Hades", "dom": ["Mãos da Forja", "+2 em Consertar e +2 para resistir a calor e fogo. Sempre consegue improvisar uma ferramenta com o que tem à mão. Os milagres Fúria Ígnea e Corpo em Brasa são raros: aparecem em um filho de Hefesto a cada geração e precisam da aprovação do Mestre."]},
+  {"k": "afrodite", "nome": "Afrodite", "titulo": "Senhora do Amor", "extra": "", "grupo": "Os Olímpicos e Hades", "dom": ["Beleza Mutável", "o semideus recebe a Vantagem Atraente de graça. A aparência dele se ajusta levemente ao gosto de quem olha."]},
+  {"k": "hermes", "nome": "Hermes", "titulo": "Mensageiro dos Deuses", "extra": "", "grupo": "Os Olímpicos e Hades", "dom": ["Mãos Leves", "+2 em Ladinagem. Nunca se perde em estradas ou ruas e sempre sabe o caminho mais curto entre dois lugares que conhece."]},
+  {"k": "dionisio", "nome": "Dionísio", "titulo": "Senhor do Vinho e da Loucura", "extra": "", "grupo": "Os Olímpicos e Hades", "dom": ["Sangue de Baco", "imune à embriaguez e +2 contra venenos. Sabe quando alguém está louco, delirando ou sob efeito mental."]},
+  {"k": "hades", "nome": "Hades", "titulo": "Senhor dos Mortos", "extra": "", "grupo": "Os Olímpicos e Hades", "dom": ["Sentir a Morte", "sente quando alguém morre a até 1 km e percebe mortos-vivos e fantasmas por perto. +2 para resistir ao Medo causado por mortos-vivos. Sabe onde há metais e pedras preciosas no subsolo próximo. Esse tesouro costuma trazer azar a quem o pega."]},
+  {"k": "hecate", "nome": "Hécate", "titulo": "Senhora da Magia e da Névoa", "extra": "", "grupo": "Deuses Menores, Titãs e Primordiais", "dom": ["Filho da Névoa", "recebe a Vantagem Ver Através da Névoa de graça e +2 em Ocultismo."]},
+  {"k": "iris", "nome": "Íris", "titulo": "Senhora do Arco-Íris", "extra": "", "grupo": "Deuses Menores, Titãs e Primordiais", "dom": ["Mensageira das Cores", "envia Mensagens de Íris sem precisar de dracma. +1 em perícias artísticas."]},
+  {"k": "caos", "nome": "Caos", "titulo": "O Primordial", "extra": "Tocados pelo Caos", "grupo": "Deuses Menores, Titãs e Primordiais", "dom": ["Entropia", "uma vez por sessão, depois de ver a própria Carta de Ação, o personagem pode descartá-la e comprar outra, ficando com a nova. Caos não tem filhos. Os Tocados pelo Caos são anomalias raras, como alguém nascido numa fenda ou que voltou do Vazio, e só existem com aprovação do Mestre. Instabilidade: em qualquer milagre desta lista, se o dado de Fé tirar 1, mesmo com sucesso no Dado Selvagem, acontece também um efeito aleatório escolhido pelo Mestre."]},
+  {"k": "nemesis", "nome": "Nêmesis", "titulo": "Senhora da Vingança", "extra": "", "grupo": "Deuses Menores, Titãs e Primordiais", "dom": ["A Balança", "sempre sabe quem lhe deve algo e quem lhe fez mal. +2 em Sobrevivência e Perceber para encontrar quem o prejudicou. Tudo tem um preço: uma vez por sessão, o semideus pode receber 1 Bene extra. Quando faz isso, o Mestre também recebe 1 Bene, que vai usar contra ele."]},
+  {"k": "nike", "nome": "Nike", "titulo": "Senhora da Vitória", "extra": "", "grupo": "Deuses Menores, Titãs e Primordiais", "dom": ["Vencedor Nato", "+1 em qualquer rolagem resistida que seja uma disputa clara: corrida, queda de braço, jogo, duelo formal."]},
+  {"k": "hebe", "nome": "Hebe", "titulo": "Senhora da Juventude", "extra": "", "grupo": "Deuses Menores, Titãs e Primordiais", "dom": ["Vitalidade", "+2 para resistir a Fadiga. Envelhece devagar e aparenta uns cinco anos a menos."]},
+  {"k": "tique", "nome": "Tique", "titulo": "Senhora da Fortuna", "extra": "", "grupo": "Deuses Menores, Titãs e Primordiais", "dom": ["Sortudo", "recebe a Vantagem Sorte de graça."]},
+  {"k": "quione", "nome": "Quione", "titulo": "Senhora da Neve", "extra": "", "grupo": "Deuses Menores, Titãs e Primordiais", "dom": ["Coração de Inverno", "imune a frio natural e +2 contra frio sobrenatural. O hálito do semideus é sempre gelado."]},
+  {"k": "selene", "nome": "Selene", "titulo": "Senhora da Lua", "extra": "Titânide", "grupo": "Deuses Menores, Titãs e Primordiais", "dom": ["Filho da Lua", "ignora penalidades de penumbra e escuridão parcial. Precisa de só 4 horas de sono."]},
+  {"k": "hipnos", "nome": "Hipnos", "titulo": "Senhor do Sono", "extra": "", "grupo": "Deuses Menores, Titãs e Primordiais", "dom": ["Sono Restaurador", "dorme em qualquer lugar, em qualquer posição, em um minuto. Dormindo, recupera Pontos de Poder duas vezes mais rápido."]},
+  {"k": "hestia", "nome": "Héstia", "titulo": "Senhora da Lareira", "extra": "Guardiões da Lareira", "grupo": "Deuses Menores, Titãs e Primordiais", "dom": ["Calor do Lar", "sempre consegue acender e manter uma chama. +2 em Persuadir para acalmar os ânimos e oferecer hospitalidade. Complicação obrigatória: Voto Menor de nunca negar abrigo ou comida a quem pedir."]},
+  {"k": "pa", "nome": "Pã", "titulo": "Senhor da Natureza Selvagem", "extra": "", "grupo": "Deuses Menores, Titãs e Primordiais", "dom": ["Filho do Ermo", "conversa com animais selvagens, mas não com domesticados. +2 em Sobrevivência."]},
+  {"k": "tanatos", "nome": "Tânatos", "titulo": "Senhor da Morte", "extra": "", "grupo": "Deuses Menores, Titãs e Primordiais", "dom": ["Olhar da Morte", "sabe se um personagem Incapacitado vai morrer e quanto tempo ainda tem. +1 nas próprias rolagens de Vigor para não morrer."]},
+  {"k": "morfeu", "nome": "Morfeu", "titulo": "Senhor dos Sonhos", "extra": "", "grupo": "Deuses Menores, Titãs e Primordiais", "dom": ["Sonhos Lúcidos", "uma vez por sessão, o semideus pode pedir ao Mestre uma pista que veio num sonho. +2 para resistir a efeitos de sono e pesadelo."]},
+  {"k": "jano", "nome": "Jano", "titulo": "Senhor das Portas e Escolhas", "extra": "", "grupo": "Deuses Menores, Titãs e Primordiais", "dom": ["Duas Faces", "nunca é pego de surpresa por quem vem por trás, e ataques pelas costas não ganham bônus contra ele."]},
+  {"k": "fobos", "nome": "Fobos", "titulo": "Senhor do Medo", "extra": "", "grupo": "Deuses Menores, Titãs e Primordiais", "dom": ["Faro do Medo", "sabe qual é o maior medo de quem está Abalado diante dele. +2 para resistir a Medo."]},
+  {"k": "deimos", "nome": "Deimos", "titulo": "Senhor do Pavor", "extra": "", "grupo": "Deuses Menores, Titãs e Primordiais", "dom": ["Presença Terrível", "+2 em Intimidar. Quem foi Abalado por ele sofre −1 para se recuperar."]},
+  {"k": "melinoe", "nome": "Melinoe", "titulo": "Senhora dos Fantasmas", "extra": "", "grupo": "Deuses Menores, Titãs e Primordiais", "dom": ["Olhos Espectrais", "vê e ouve fantasmas e espíritos, mesmo invisíveis. +2 para resistir a Medo causado por mortos-vivos e fantasmas."]},
+  {"k": "eris", "nome": "Éris", "titulo": "Senhora da Discórdia", "extra": "", "grupo": "Deuses Menores, Titãs e Primordiais", "dom": ["Pomo da Discórdia", "+2 em Provocar. Sempre sabe qual é a rixa ou o ressentimento mais forte dentro de um grupo."]},
+  {"k": "eros", "nome": "Eros", "titulo": "Senhor do Desejo", "extra": "", "grupo": "Deuses Menores, Titãs e Primordiais", "dom": ["Olho do Coração", "sabe quem ama quem num ambiente. +2 em Perceber e Persuadir quando o assunto envolve afeto."]}
+];
+const PODERES_SEMI = [
+  ["Sopro de Éolo", "1", "Pessoal", "5 rodadas", "O semideus controla o vento ao redor por 5 rodadas, como se o ar tivesse Força d6, ou d8 com ampliação. A cada ação, ele pode empurrar alguém, apagar tochas e velas, espalhar fumaça ou gás, ou refrescar o grupo, dando +2 contra Fadiga por calor. Não controla nenhum outro elemento.", "Novato", "zeus"],
+  ["Raio Olímpico", "1", "Astúcia×2", "Instantâneo", "Um relâmpago cai do céu sobre um alvo em alcance longo e causa 2d6 de dano, ou 3d6 com ampliação. Alvos molhados ou vestindo metal sofrem +2 de dano. Só funciona sob céu aberto.", "Novato", "zeus"],
+  ["Voz do Trovão", "4", "Astúcia", "Instantâneo", "O semideus bate palmas ou grita, e um trovão explode num Modelo Médio de Explosão dentro do alcance. Todos na área rolam Vigor, com −2 se ele tirou ampliação. Quem falha fica Atordoado.", "Novato", "zeus"],
+  ["Égide Celeste", "2", "Pessoal", "5 rodadas", "Estática envolve o semideus por 5 rodadas e desvia os golpes. Ataques contra ele sofrem −2, ou −4 com ampliação. Só funciona nele mesmo.", "Novato", "zeus"],
+  ["Tempestade Convocada", "2", "Astúcia×2", "Instantâneo", "Uma nuvem negra desce e descarrega relâmpagos num Modelo Médio de Explosão em alcance longo. Todos na área sofrem 2d6 de dano, ou 3d6 com ampliação. Só funciona sob céu aberto.", "Experiente", "zeus"],
+  ["Cavalgar os Ventos", "2", "Pessoal", "5 rodadas", "As correntes de ar carregam o semideus por 5 rodadas. Ele voa com Movimentação 12, ou 24 com ampliação, mas não pode correr. Só funciona nele mesmo.", "Veterano", "zeus"],
+  ["Laço Matrimonial", "1", "Astúcia", "30 min", "O semideus cria um elo telepático de 30 minutos com um familiar ou com alguém que fez um juramento a ele. Os dois conversam em pensamento a até 1,5 km, ou 8 km com ampliação. Se um deles sofre um Ferimento, o outro rola Astúcia ou fica Abalado.", "Novato", "hera"],
+  ["Cem Olhos de Argos", "1", "Astúcia", "5 rodadas", "Olhos de pena de pavão se abrem no ar por 5 rodadas. O semideus enxerga tudo que é sobrenatural à vista: magia ativa, itens encantados, criaturas invisíveis. Ao atacar inimigos escondidos por magia, ignora até 4 pontos de penalidade. Com ampliação, ignora todas e também descobre que tipo de magia está vendo.", "Novato", "hera"],
+  ["Bênção do Lar", "1", "Astúcia", "5 rodadas", "A Rainha fortalece a família. Um atributo ou perícia de um aliado sobe um passo, ou dois com ampliação, por 5 rodadas.", "Novato", "hera"],
+  ["Inveja da Rainha", "1", "Astúcia", "Instantâneo", "Uma maldição ciumenta reduz um atributo ou perícia do alvo em um passo, ou dois com ampliação, até o mínimo de d4. No fim de cada turno, o alvo rola Espírito: com sucesso recupera um passo, com ampliação se livra da maldição. Só funciona contra quem quebrou um juramento, traiu um aliado ou desrespeitou Hera.", "Novato", "hera"],
+  ["Ira de Hera", "3", "Astúcia", "Instantâneo", "A fúria da Rainha transborda do semideus. Todos num Modelo Médio de Explosão dentro do alcance fazem um teste de Medo, com −2 se ele tirou ampliação. Extras que falham ficam Apavorados. Cartas Selvagens que falham rolam na Tabela de Medo, somando +2 ao resultado se houve ampliação. Só funciona se um aliado foi ferido ou humilhado nesta cena.", "Novato", "hera"],
+  ["Casa Inviolável", "2", "Astúcia", "5 rodadas", "Portas, janelas e paredes se fecham e endurecem, formando por 5 rodadas um muro de 5 quadros de comprimento e 1 de altura, com Dureza 12. Só funciona dentro de um lar ou abrigo onde o grupo esteja descansando.", "Experiente", "hera"],
+  ["Bênção das Águas", "1", "Pessoal", "Instantâneo", "A água fecha as feridas do semideus e remove um Ferimento sofrido na última hora, ou dois com ampliação. Se estiver totalmente submerso, cura também Ferimentos sofridos nas últimas 24 horas. Pode ser usado várias vezes seguidas. Só funciona nele mesmo e com o corpo em contato com água.", "Novato", "poseidon"],
+  ["Comando das Águas", "1", "Astúcia", "5 rodadas", "Por 5 rodadas, o semideus move, ergue, desvia e molda a água ao redor, como se ela tivesse Força d6, ou d8 com ampliação. Num rio ou no mar, a Força sobe para d8, ou d10 com ampliação. Ele também pode fazer surgir 1 litro de água limpa do nada. Não controla nenhum outro elemento.", "Novato", "poseidon"],
+  ["Maré Furiosa", "1", "Cone", "Instantâneo", "Um jato d'água sai do semideus num Modelo de Cone. Todos atingidos sofrem 2d6 de dano, ou 3d6 com ampliação, e rolam Força para não ficarem Caídos. Só funciona com uma fonte grande de água por perto: rio, mar, piscina ou hidrante.", "Novato", "poseidon"],
+  ["Abalo Sísmico", "1", "Astúcia", "Instantâneo", "O chão treme num Modelo Médio de Explosão dentro do alcance. Todos na área ficam Distraídos e rolam Força, com −2 se o semideus tirou ampliação. Quem falha é arremessado 2d6 quadros para longe do centro e fica Caído. Quem bate numa parede ou obstáculo sofre 2d4 de dano. Só funciona pisando em solo natural ou no térreo.", "Novato", "poseidon"],
+  ["Corcéis do Mar", "2", "Astúcia", "10 min", "O semideus chama um cavalo, pégaso, hipocampo ou criatura marinha de até Tamanho 3, ou um cardume pequeno, e ele obedece por 10 minutos. Segue ordens simples como um cão bem treinado e arrisca a vida pelo semideus. Com ampliação, supera até o próprio medo para obedecer. Não funciona com outros tipos de criatura.", "Novato", "poseidon"],
+  ["Furacão", "2", "Astúcia×2", "Instantâneo", "Um redemoinho de água e vento atinge um Modelo Médio de Explosão em alcance longo. Todos na área sofrem 2d6 de dano, ou 3d6 com ampliação e também ficam Caídos. Só funciona no mar ou perto de um grande volume de água.", "Experiente", "poseidon"],
+  ["Raízes Prendedoras", "1", "Astúcia", "Instantâneo", "Trigo, vinhas e raízes brotam do chão e prendem um alvo, que fica Enredado, ou Preso com ampliação. As amarras têm Dureza 5. Só funciona onde há terra ou vegetação.", "Novato", "demeter"],
+  ["Pão de Deméter", "1", "Astúcia", "Instantâneo", "O alvo come um pedaço de pão, fruta ou grão abençoado pelo semideus. Ele perde um nível de Fadiga, ou dois com ampliação, incluindo cansaço por fome e sede, e sai do estado Abalado. Com ampliação, também sai de Atordoado.", "Novato", "demeter"],
+  ["Muralha de Espinhos", "2", "Astúcia", "5 rodadas", "Uma sebe de espinhos sobe do chão por 5 rodadas: 5 quadros de comprimento, 1 de altura, Dureza 10. Quem encosta nela sofre 2d4 de dano. Só funciona sobre terra.", "Experiente", "demeter"],
+  ["Floração Curativa", "3", "Toque", "Instantâneo", "Com ervas e plantas medicinais à mão, o semideus toca o ferido. Ele remove um Ferimento sofrido na última hora, ou dois com ampliação, e anula qualquer veneno ou doença.", "Novato", "demeter"],
+  ["Luto de Perséfone", "1", "Astúcia", "Instantâneo", "O frio do inverno de luto entorpece o alvo, que passa a se mover só metade do normal. Com ampliação, se mover também gasta uma ação dele. No fim de cada turno, o alvo rola Espírito para se livrar do efeito.", "Experiente", "demeter"],
+  ["Caminho das Sementes", "1", "Pessoal", "Instantâneo", "O semideus se desfaz em pétalas e brota até 12 quadros adiante, ou 24 com ampliação. Inimigos ao lado dele não ganham ataque livre. Se o destino estiver fora de vista, a rolagem tem −2. Só funciona saindo de uma planta de grande porte ou campo cultivado e chegando em outro.", "Experiente", "demeter"],
+  ["Plano Perfeito", "2", "Astúcia", "5 rodadas", "O semideus dá uma ordem a um aliado, aumentando as chances de ele acertar um alvo, ou se concentra para aumentar o próprio foco. Um atributo ou perícia sobe um passo, ou dois com ampliação, por 5 rodadas.", "Novato", "atena"],
+  ["Golpe Calculado", "1", "Astúcia", "5 rodadas", "A arma do semideus brilha em prata e encontra a brecha na defesa. Por 5 rodadas, ela causa +2 de dano, ou +4 com ampliação. Só funciona na arma dele.", "Novato", "atena"],
+  ["Égide de Atena", "2", "Astúcia", "5 rodadas", "O escudo do semideus ganha o rosto da Medusa. Por 5 rodadas, ataques contra ele sofrem −2, ou −4 com ampliação. Só funciona enquanto ele empunha um escudo.", "Novato", "atena"],
+  ["Refutar", "1", "Astúcia", "Instantâneo", "O semideus encontra a falha lógica num feitiço e o desmonta. Pode encerrar um poder ativo, ou cortar um poder no momento em que é ativado, se estiver Aguardando. Ele rola Fé contra a perícia arcana do outro, com −2 se o poder vier de outro tipo de magia. Se vencer, o poder acaba. Com ampliação, quem o ativou também fica Distraído. Só funciona contra poderes que ele viu serem ativados nesta cena.", "Experiente", "atena"],
+  ["Mente de Inventora", "1", "Toque", "Instantâneo", "O semideus toca uma máquina, arma, construção ou mecanismo e vê o passado dele: quem o fez, como funciona e para que foi usado. Alcança até 5 anos atrás e 10 metros ao redor, ou 100 anos e 20 metros com ampliação. Não funciona com outros objetos.", "Experiente", "atena"],
+  ["Olhos da Coruja", "1", "Astúcia", "5 rodadas", "Por 5 rodadas, o semideus enxerga pelos olhos de uma coruja e vê detalhes a grande distância, como ler lábios ou letras pequenas a 1 km. Com ampliação, as penalidades de distância dele para Atirar e arremessar caem pela metade. Só funciona com uma coruja ou ave de rapina por perto.", "Experiente", "atena"],
+  ["Flecha Solar", "1", "Astúcia", "5 rodadas", "As flechas do semideus pegam fogo dourado. Por 5 rodadas, até 20 flechas causam +2 de dano, ou +4 com ampliação. Só funciona com arco e flechas.", "Novato", "apolo"],
+  ["Clarão de Hélio", "1", "Astúcia", "Instantâneo", "Um reflexo solar ofusca o alvo, que sofre −2 em tudo que depende da visão, ou −4 com ampliação. No fim de cada turno, ele rola Vigor: com sucesso a penalidade cai 2 pontos, com ampliação some. Só funciona à luz do dia ou perto de uma luz forte.", "Novato", "apolo"],
+  ["Mãos do Curandeiro", "3", "Toque", "Instantâneo", "Cantando um hino, o semideus toca o ferido. Ele remove um Ferimento sofrido na última hora, ou dois com ampliação, e anula qualquer veneno ou doença.", "Novato", "apolo"],
+  ["Peã de Batalha", "3", "Toque", "5 rodadas", "O semideus toca ou canta uma canção de guerra. Até três aliados à vista sobem um atributo ou perícia em um passo, ou dois com ampliação, por 5 rodadas.", "Novato", "apolo"],
+  ["Maldição em Versos", "1", "Astúcia", "Instantâneo", "O alvo rola Astúcia, com −2 se o semideus tirou ampliação. Se falhar, só consegue falar em rimas e perde o raciocínio: fica Distraído e Vulnerável até o fim do próximo turno dele.", "Novato", "apolo"],
+  ["Oráculo de Delfos", "4", "Astúcia", "5 min", "Depois de um minuto de preparação, o semideus fala com o espírito do Oráculo por cerca de 5 minutos e pode fazer qualquer pergunta. As respostas vêm em versos, diretas ou enigmáticas, como o Mestre achar adequado. Com ampliação, são bem mais claras. Só funciona ao nascer do sol ou num templo de Apolo, uma vez a cada 24 horas.", "Heroico", "apolo"],
+  ["Flecha de Prata", "1", "Astúcia×2", "Instantâneo", "A Caçadora dispara uma flecha de luar em alcance longo, que causa 2d6 de dano, ou 3d6 com ampliação. Essas flechas nunca se esgotam. Só funciona com um arco nas mãos.", "Novato", "artemis"],
+  ["Olhos da Lua", "1", "Pessoal", "1 hora", "Por uma hora, a Caçadora enxerga no escuro e ignora até 4 pontos de penalidade por iluminação. Com ampliação, ignora até 6 e enxerga até no breu total. Só funciona nela mesma.", "Novato", "artemis"],
+  ["Passos de Caçadora", "1", "Pessoal", "5 rodadas", "Nenhum som sai da Caçadora por 5 rodadas. Quem tenta ouvi-la sofre −4 em Perceber. Com ampliação, não consegue ouvi-la de jeito nenhum. Só funciona nela mesma.", "Novato", "artemis"],
+  ["Luar Protetor", "1", "Astúcia", "5 rodadas", "A luz da lua vira armadura de prata em volta de um aliado ou da própria Caçadora, dando +2 de Armadura, ou +4 com ampliação, por 5 rodadas. Só funciona à noite, com a lua visível.", "Novato", "artemis"],
+  ["Matilha de Ártemis", "2", "Astúcia", "10 min", "A Caçadora chama até três lobos, cervos ou falcões, que obedecem por 10 minutos. Eles seguem ordens simples como cães bem treinados e atacam os inimigos dela. Com ampliação, superam até o próprio medo para obedecer. Não funciona com animais domésticos ou mágicos.", "Novato", "artemis"],
+  ["Maldição de Actéon", "2", "Astúcia", "5 rodadas", "Por 5 rodadas, a Caçadora vira uma loba, raposa, falcão ou outro animal selvagem pequeno. Ela fica com a Agilidade, Força, Vigor e habilidades naturais do animal, mas mantém a própria Astúcia, Espírito e perícias. Na forma animal não fala nem ativa milagres. Com ampliação, a Força e o Vigor do animal sobem um passo.", "Novato", "artemis"],
+  ["Arma Sedenta", "1", "Astúcia", "5 rodadas", "A arma do semideus fica vermelha como brasa. Por 5 rodadas, causa +2 de dano, ou +4 com ampliação. Só funciona na arma dele.", "Novato", "ares"],
+  ["Pancada do Deus da Guerra", "1", "Cone", "Instantâneo", "Uma onda de força sai do semideus num Modelo de Cone. Todos na área ficam Distraídos e rolam Força, com −2 se ele tirou ampliação. Quem falha é arremessado 2d6 quadros para trás. Quem bate numa parede ou obstáculo sofre 2d4 de dano.", "Novato", "ares"],
+  ["Grito de Guerra", "2", "Astúcia", "Instantâneo", "O semideus berra e até três aliados à vista saem do estado Abalado e perdem um nível de Fadiga. Com ampliação, também saem de Atordoado e perdem dois níveis de Fadiga. Só funciona durante um combate.", "Novato", "ares"],
+  ["Couraça de Sangue", "1", "Astúcia", "5 rodadas", "A dor vira armadura: o semideus ganha +2 de Armadura, ou +4 com ampliação, por 5 rodadas. Só funciona se ele já sofreu um Ferimento ou ficou Abalado nesta cena.", "Novato", "ares"],
+  ["Aura de Batalha", "3", "Astúcia", "Instantâneo", "Os inimigos sentem que o próximo a cair pode ser eles. Todos num Modelo Médio de Explosão dentro do alcance fazem teste de Medo, com −2 se o semideus tirou ampliação. Extras que falham ficam Apavorados. Cartas Selvagens que falham rolam na Tabela de Medo. Só funciona logo depois de ele ter causado um Ferimento em combate.", "Novato", "ares"],
+  ["Fúria de Ares", "3", "Pessoal", "5 rodadas", "Por 5 rodadas, o semideus ganha a Vantagem Frenesi, ou Frenesi Aprimorado com ampliação, e pode rolar um dado de Lutar a mais por turno. Enquanto durar, precisa atacar o inimigo mais próximo sempre que puder. Só funciona nele mesmo.", "Experiente", "ares"],
+  ["Reforjar", "1", "Toque", "5 rodadas", "O semideus toca uma arma e a aquece até ficar incandescente. Por 5 rodadas, ela causa +2 de dano, ou +4 com ampliação.", "Novato", "hefesto"],
+  ["Escudo do Ferreiro", "1", "Astúcia", "1 hora", "Por uma hora, fumaça, calor e chamas comuns não afetam um alvo. Dano de fogo contra ele é reduzido em 4, ou 6 com ampliação. Não protege contra outros perigos.", "Novato", "hefesto"],
+  ["Metal Fundido", "2", "Astúcia", "5 rodadas", "Sucata, grades e carros próximos se fundem num muro de metal soldado de 5 quadros de comprimento e 1 de altura, com Dureza 12, que dura 5 rodadas. Só funciona com metal à disposição.", "Experiente", "hefesto"],
+  ["Fúria Ígnea", "2", "Cone", "Instantâneo", "Fogo sai das mãos do semideus num Modelo de Cone. Todos na área sofrem 2d6 de dano, ou 3d6 com ampliação. Milagre raro.", "Novato", "hefesto"],
+  ["Corpo em Brasa", "3", "Pessoal", "5 rodadas", "O corpo do semideus vira chama viva por 5 rodadas. No fim de cada turno dele, todos ao seu lado, inclusive aliados, sofrem 2d4 de dano. Só funciona nele mesmo. Milagre raro.", "Experiente", "hefesto"],
+  ["Autômatos de Sucata", "2", "Astúcia", "1 hora", "O semideus monta e anima um autômato de tamanho humano com a sucata ao redor. Ele dura uma hora, obedece ordens de voz ao pé da letra e usa o perfil de zumbi humano, sendo uma máquina e não um morto. Com ampliação, uma característica dele sobe um passo. Só funciona com sucata metálica por perto.", "Veterano", "hefesto"],
+  ["Sussurro Sedutor", "1", "Astúcia", "5 rodadas", "Conversando com o alvo, o semideus rola Fé contra o Espírito dele. Se vencer, por 5 rodadas sente as emoções e os pensamentos superficiais do alvo e ganha +1 em Intimidar, Persuadir, Performance e Provocar contra ele, ou +2 com ampliação.", "Novato", "afrodite"],
+  ["Encanto Paralisante", "1", "Astúcia", "Instantâneo", "O alvo fica embasbacado com a beleza do semideus. Ele rola Espírito, com −2 se o semideus tirou ampliação, ou fica Atordoado. Só funciona em quem consegue ver o semideus e é capaz de sentir atração.", "Novato", "afrodite"],
+  ["Coração Partido", "1", "Astúcia", "Instantâneo", "Uma pontada de desilusão amorosa reduz o Espírito ou uma perícia social do alvo em um passo, ou dois com ampliação, até o mínimo de d4. No fim de cada turno, o alvo rola Espírito: com sucesso recupera um passo, com ampliação se livra do efeito.", "Novato", "afrodite"],
+  ["Cinturão de Afrodite", "2", "Pessoal", "5 rodadas", "Os inimigos hesitam em ferir algo tão bonito. Por 5 rodadas, ataques contra o semideus sofrem −2, ou −4 com ampliação. Só funciona nele mesmo.", "Novato", "afrodite"],
+  ["Rosto Ideal", "1", "Pessoal", "10 min", "Por 10 minutos, o semideus assume a aparência de outra pessoa do mesmo tamanho, roupas incluídas. Quem tiver motivo para desconfiar rola Perceber com −2, ou −4 se ele tirou ampliação. Só funciona nele mesmo.", "Experiente", "afrodite"],
+  ["Charme-Fala", "2", "Astúcia", "5 rodadas", "O semideus dá uma ordem de uma frase e rola Fé contra o Espírito do alvo. Se vencer, por 5 rodadas o alvo obedece a ordens que não firam a ele nem a quem ele ama. Com ampliação, obedece a qualquer ordem, mas pode rolar Espírito para recusar uma que o fira ou fira alguém querido. Só funciona em quem ouve e entende a voz do semideus. Filhos de Afrodite resistem com +2.", "Veterano", "afrodite"],
+  ["Língua de Mercador", "1", "Pessoal", "10 min", "Por 10 minutos, o semideus fala, lê e escreve qualquer idioma. Com ampliação, também domina as gírias. Só funciona nele mesmo.", "Novato", "hermes"],
+  ["Furto Divino", "1", "Pessoal", "5 rodadas", "Por 5 rodadas, a Ladinagem, a Furtividade ou o Enganar do semideus sobe um passo, ou dois com ampliação. Só funciona nele mesmo.", "Novato", "hermes"],
+  ["Correio dos Deuses", "1", "Astúcia", "30 min", "O semideus cria um elo telepático de 30 minutos com outra pessoa. Os dois conversam em pensamento a até 1,5 km, ou 8 km com ampliação. Se um deles sofre um Ferimento, o outro rola Astúcia ou fica Abalado.", "Novato", "hermes"],
+  ["Caduceu", "1", "Toque", "1 hora", "As serpentes do caduceu tocam o alvo, que rola Espírito, com −2 se o semideus tirou ampliação. Se falhar, dorme por uma hora. Barulho alto ou ser sacudido dão nova rolagem para acordar.", "Experiente", "hermes"],
+  ["Asas nos Pés", "3", "Astúcia", "5 rodadas", "Por 5 rodadas, a Movimentação e a corrida do semideus dobram, e a penalidade dele por ações múltiplas cai 2 pontos: duas ações sem penalidade, ou três com −2 cada. Com ampliação, também ignora a penalidade de −2 por correr.", "Experiente", "hermes"],
+  ["Atalho", "1", "Pessoal", "Instantâneo", "O semideus vira uma esquina e reaparece até 12 quadros adiante, ou 24 com ampliação. Inimigos ao lado dele não ganham ataque livre. Se o destino estiver fora de vista, a rolagem tem −2. Só funciona partindo e chegando por estrada, porta ou encruzilhada.", "Experiente", "hermes"],
+  ["Taça Transformada", "1", "Astúcia", "5 rodadas", "Por 5 rodadas, o semideus controla líquidos ao alcance: transforma água em vinho ou em refrigerante diet, purifica uma bebida envenenada, enche taças ou faz 1 litro de líquido surgir do nada. Não afeta líquidos dentro de pessoas.", "Novato", "dionisio"],
+  ["Loucura Báquica", "3", "Astúcia", "Instantâneo", "Tambores e flautas que não existem enlouquecem todos num Modelo Médio de Explosão dentro do alcance. Cada um rola Astúcia, com −2 se o semideus tirou ampliação. Quem falha fica Distraído e Vulnerável até o fim do próximo turno.", "Novato", "dionisio"],
+  ["Vinhas Selvagens", "2", "Astúcia", "Instantâneo", "Videiras brotam até do asfalto e prendem o alvo, que fica Enredado, ou Preso com ampliação. As vinhas têm Dureza 5.", "Novato", "dionisio"],
+  ["Embriagar", "1", "Astúcia", "Instantâneo", "O alvo fica bêbado sem ter bebido: a Agilidade ou a Astúcia dele cai um passo, ou dois com ampliação, até o mínimo de d4. No fim de cada turno, ele rola Espírito: com sucesso recupera um passo, com ampliação fica sóbrio.", "Novato", "dionisio"],
+  ["Delírio", "2", "Toque", "5 rodadas", "O alvo tem uma alucinação que só ele vê, por 5 rodadas. Ela cabe num Modelo Médio de Explosão, é silenciosa e não toca em nada. Se ele tocar a alucinação ou duvidar dela, rola Astúcia, com −2 se o semideus tirou ampliação, para perceber que não é real.", "Novato", "dionisio"],
+  ["Frenesi das Mênades", "3", "Astúcia", "5 rodadas", "Um aliado entra em transe de batalha e, por 5 rodadas, ganha a Vantagem Frenesi, ou Frenesi Aprimorado com ampliação. Só funciona com música, dança ou festa acontecendo por perto.", "Experiente", "dionisio"],
+  ["Manto das Trevas", "1", "Astúcia", "10 min", "Sombras densas como piche cobrem um Modelo Grande de Explosão por 10 minutos, deixando a área Escura, ou totalmente sem luz com ampliação.", "Novato", "hades"],
+  ["Abrir a Terra", "1", "Pessoal", "5 rodadas", "Por 5 rodadas, o semideus afunda no chão e se move por baixo da terra com metade da Movimentação, ou toda ela com ampliação. Pode tentar surgir de surpresa rolando Furtividade contra o Perceber do alvo. Se vencer, o alvo fica Vulnerável a ele. Com ampliação nessa rolagem, consegue uma Finalização. Só funciona nele mesmo.", "Novato", "hades"],
+  ["Terror do Submundo", "2", "Astúcia", "Instantâneo", "O alvo vê o Tártaro nos olhos do semideus e faz um teste de Medo, com −2 se ele tirou ampliação. Um Extra que falha fica Apavorado. Uma Carta Selvagem que falha rola na Tabela de Medo.", "Novato", "hades"],
+  ["Viagem nas Sombras", "1", "Pessoal", "Instantâneo", "O semideus entra numa sombra e sai de outra até 12 quadros adiante, ou 24 com ampliação. Inimigos ao lado dele não ganham ataque livre. Pagando 2 PP a mais e sofrendo um nível de Fadiga, pode chegar a qualquer sombra conhecida a até 1 km. Só funciona partindo de uma sombra e chegando em outra.", "Experiente", "hades"],
+  ["Despachar para o Tártaro", "2", "Astúcia", "Instantâneo", "O chão se abre sob a criatura. O semideus rola Fé contra o Espírito dela. Com sucesso, a criatura fica Abalada, e cada ampliação causa um Ferimento. Se ela for Incapacitada, volta ao Tártaro ou ao Mundo Inferior. Só funciona contra mortos-vivos, fantasmas e monstros.", "Veterano", "hades"],
+  ["Legião Esquelética", "2", "Astúcia", "1 hora", "Um esqueleto sai do chão e obedece às ordens de voz do semideus por uma hora, ao pé da letra. Usa o perfil de zumbi humano. Com ampliação, uma característica dele sobe um passo. Só funciona onde há terra, de preferência num cemitério.", "Veterano", "hades"],
+  ["Tochas de Hécate", "1", "Astúcia", "10 min", "Fogos-fátuos violeta iluminam um Modelo Grande de Explosão por 10 minutos. Com ampliação, o semideus pode concentrar a luz num feixe de 5 quadros.", "Novato", "hecate"],
+  ["Contrafeitiço", "1", "Astúcia", "Instantâneo", "Com uma palavra de comando, o semideus encerra um poder ativo, ou corta um poder no momento em que é ativado, se estiver Aguardando. Ele rola Fé contra a perícia arcana do outro, com −2 se o poder vier de outro tipo de magia. Se vencer, o poder acaba. Com ampliação, quem o ativou também fica Distraído.", "Experiente", "hecate"],
+  ["Sentir Magia", "2", "Astúcia", "5 rodadas", "O semideus escolhe um de dois efeitos. Detectar: por 5 rodadas, vê tudo que é sobrenatural à vista e ignora até 4 pontos de penalidade para atacar inimigos escondidos por magia, ou todas com ampliação. Ocultar: por uma hora, esconde a magia de uma pessoa ou objeto de quem tentar detectá-la.", "Novato", "hecate"],
+  ["Manipular a Névoa", "2", "Astúcia", "5 rodadas", "O semideus cria uma ilusão silenciosa e intangível do tamanho de um Modelo Médio de Explosão, que dura 5 rodadas. Quem tocar nela ou duvidar dela rola Astúcia, com −2 se ele tirou ampliação, para perceber a farsa. Só engana mortais sem sangue divino: semideuses e monstros veem a verdade.", "Novato", "hecate"],
+  ["Encruzilhada", "1", "Pessoal", "Instantâneo", "O semideus some numa encruzilhada e reaparece até 12 quadros adiante, ou 24 com ampliação. Inimigos ao lado dele não ganham ataque livre. Só funciona num cruzamento ou bifurcação de caminhos.", "Experiente", "hecate"],
+  ["Cães de Hécate", "3", "Astúcia", "5 rodadas", "Um cão negro espectral surge dentro do alcance e obedece ao semideus por 5 rodadas, agindo na mesma carta que ele. Perfil: todos os atributos d4, Lutar d4, Perceber d4, Furtividade d6, Movimentação 4, Aparar 4, Resistência 4. Morde com Força+d6, não sente medo e ignora 1 ponto de penalidade por Ferimento. Com ampliação, o cão é Resiliente e aguenta um Ferimento antes de cair.", "Novato", "hecate"],
+  ["Feixe Espectral", "1", "Astúcia×2", "Instantâneo", "Uma lança de luz colorida atinge um alvo em alcance longo e causa 2d6 de dano, ou 3d6 com ampliação.", "Novato", "iris"],
+  ["Prisma", "1", "Astúcia", "Instantâneo", "O semideus decompõe a luz bem nos olhos do alvo, que sofre −2 em tudo que depende da visão, ou −4 com ampliação. No fim de cada turno, o alvo rola Vigor: com sucesso a penalidade cai 2 pontos, com ampliação some. Só funciona à luz do dia ou perto de uma luz forte.", "Novato", "iris"],
+  ["Cores Hipnóticas", "3", "Astúcia", "Instantâneo", "Uma espiral de arco-íris gira num Modelo Médio de Explosão dentro do alcance. Todos na área rolam Astúcia, com −2 se o semideus tirou ampliação. Quem falha fica Distraído e Vulnerável até o fim do próximo turno.", "Novato", "iris"],
+  ["Olhos do Arco-Íris", "2", "Astúcia", "5 rodadas", "Por 5 rodadas, o semideus enxerga detalhes a grande distância, como ler lábios ou letras pequenas a 1 km. Com ampliação, as penalidades de distância dele para Atirar e arremessar caem pela metade.", "Experiente", "iris"],
+  ["Ponte do Arco-Íris", "1", "Pessoal", "Instantâneo", "O semideus desliza por um arco-íris e reaparece até 12 quadros adiante, ou 24 com ampliação. Inimigos ao lado dele não ganham ataque livre. Só funciona com sol e umidade ao mesmo tempo: chuva, borrifo ou mangueira.", "Experiente", "iris"],
+  ["Camuflagem Cromática", "3", "Pessoal", "5 rodadas", "O semideus some na refração da luz por 5 rodadas. Tudo contra ele que depende de visão, inclusive Perceber para notá-lo, sofre −4, ou −6 com ampliação. Só funciona nele mesmo e debaixo de luz: no escuro, não faz efeito.", "Experiente", "iris"],
+  ["Distorção", "3", "Astúcia", "Instantâneo", "A realidade gagueja num Modelo Médio de Explosão dentro do alcance. Todos na área rolam Astúcia, com −2 se o semideus tirou ampliação. Quem falha fica Distraído e Vulnerável até o fim do próximo turno.", "Novato", "caos"],
+  ["Salto Entrópico", "1", "Pessoal", "Instantâneo", "O semideus some e reaparece até 12 quadros de distância, ou 24 com ampliação, mas quem escolhe onde ele surge é o Mestre. Inimigos ao lado dele não ganham ataque livre.", "Experiente", "caos"],
+  ["Desfazer", "1", "Astúcia", "Instantâneo", "A ordem de um feitiço se desfaz em nada. O semideus encerra um poder ativo, ou corta um poder no momento em que é ativado, se estiver Aguardando. Ele rola Fé contra a perícia arcana do outro, com −2 se o poder vier de outro tipo de magia. Com ampliação, quem o ativou também fica Distraído.", "Experiente", "caos"],
+  ["Ruptura", "3", "Astúcia×2", "Instantâneo", "Um ponto de vácuo implode num Modelo Médio de Explosão em alcance longo. Todos na área sofrem 2d6 de dano, ou 3d6 com ampliação.", "Experiente", "caos"],
+  ["Devorar a Ordem", "2", "Astúcia", "Instantâneo", "O semideus rola Fé contra o Espírito do alvo, com −2 se o alvo usa outro tipo de magia. Com sucesso, o alvo perde 1d6 Pontos de Poder. Com ampliação, o semideus fica com esses pontos, mesmo passando do próprio máximo, e eles são os primeiros que ele gasta.", "Veterano", "caos"],
+  ["Forma Informe", "4", "Pessoal", "5 rodadas", "Por 5 rodadas, o corpo do semideus vira estática e escuridão. Ele atravessa paredes, e armas comuns passam através dele, mas também não consegue tocar nada físico. Milagres, magia e armas mágicas, como bronze celestial, ainda o atingem. Só funciona nele mesmo.", "Heroico", "caos"],
+  ["Olho por Olho", "1", "Astúcia", "5 rodadas", "A arma do semideus cobra a dívida. Por 5 rodadas, causa +2 de dano, ou +4 com ampliação. Só funciona contra quem feriu o semideus ou um aliado nesta cena.", "Novato", "nemesis"],
+  ["Marca da Vingança", "1", "Astúcia", "Instantâneo", "Uma marca pesa sobre o culpado e reduz um atributo ou perícia dele em um passo, ou dois com ampliação, até o mínimo de d4. No fim de cada turno, o alvo rola Espírito: com sucesso recupera um passo, com ampliação se livra da marca. Só funciona contra quem feriu o semideus ou um aliado nesta cena.", "Novato", "nemesis"],
+  ["Justiça Cega", "1", "Astúcia", "Instantâneo", "A venda da Justiça cai sobre os olhos do alvo, que sofre −2 em tudo que depende da visão, ou −4 com ampliação. No fim de cada turno, ele rola Vigor: com sucesso a penalidade cai 2 pontos, com ampliação some. Só funciona contra quem mentiu ou agiu com injustiça nesta cena.", "Novato", "nemesis"],
+  ["Punição", "1", "Astúcia", "Instantâneo", "O equilíbrio cobra com juros. O alvo rola Vigor, com −2 se o semideus tirou ampliação, ou fica Atordoado. Só funciona contra quem quebrou um juramento ou fugiu de uma dívida.", "Novato", "nemesis"],
+  ["Caçador Implacável", "1", "Astúcia", "5 rodadas", "Por 5 rodadas, a Movimentação e a corrida do semideus dobram. Com ampliação, ele também ignora a penalidade de −2 por correr. Só funciona perseguindo alguém que lhe deve uma reparação.", "Experiente", "nemesis"],
+  ["Troca Justa", "2", "Toque", "Instantâneo", "O semideus toca o ferido e toma a dor para si. Ele remove um Ferimento sofrido na última hora, ou dois com ampliação, e sofre um nível de Fadiga.", "Novato", "nemesis"],
+  ["Coroa de Louros", "1", "Astúcia", "5 rodadas", "Uma coroa de louros dourada surge na cabeça de um aliado ou do próprio semideus. Um atributo ou perícia sobe um passo, ou dois com ampliação, por 5 rodadas.", "Novato", "nike"],
+  ["Derrota Anunciada", "1", "Astúcia", "Instantâneo", "O alvo sente que já perdeu. Um atributo ou perícia dele cai um passo, ou dois com ampliação, até o mínimo de d4. No fim de cada turno, ele rola Espírito: com sucesso recupera um passo, com ampliação se livra do efeito.", "Novato", "nike"],
+  ["Grito de Vitória", "2", "Astúcia", "Instantâneo", "Até três aliados à vista saem do estado Abalado e perdem um nível de Fadiga. Com ampliação, também saem de Atordoado e perdem dois níveis. Só funciona logo depois de o semideus ou um aliado derrubar um inimigo.", "Novato", "nike"],
+  ["Investida Triunfal", "1", "Astúcia", "5 rodadas", "Por 5 rodadas, a Movimentação e a corrida de um alvo dobram. Com ampliação, ele também ignora a penalidade de −2 por correr.", "Experiente", "nike"],
+  ["Vantagem Decisiva", "3", "Pessoal", "5 rodadas", "Por 5 rodadas, o semideus ganha uma Vantagem de Combate à escolha, desde que tenha o Estágio exigido por ela. Com ampliação, ganha a versão Aprimorada. Só funciona nele mesmo.", "Experiente", "nike"],
+  ["Asas da Vitória", "2", "Pessoal", "5 rodadas", "Asas douradas brotam das costas do semideus por 5 rodadas. Ele voa com Movimentação 12, ou 24 com ampliação, mas não pode correr. Só funciona nele mesmo.", "Veterano", "nike"],
+  ["Fonte da Juventude", "1", "Astúcia", "Instantâneo", "O alvo recebe energia de adolescente: perde um nível de Fadiga, ou dois com ampliação, e sai do estado Abalado. Com ampliação, também sai de Atordoado.", "Novato", "hebe"],
+  ["Taça de Néctar", "1", "Astúcia", "5 rodadas", "O brilho da juventude endurece a pele do alvo, que ganha +2 de Armadura, ou +4 com ampliação, por 5 rodadas.", "Novato", "hebe"],
+  ["Viço Restaurado", "2", "Toque", "Instantâneo", "O semideus serve néctar, suco ou água num cálice e toca o ferido. Ele remove um Ferimento sofrido na última hora, ou dois com ampliação.", "Novato", "hebe"],
+  ["Rejuvenescer", "1", "Astúcia", "5 rodadas", "A Agilidade, a Força ou o Vigor de um alvo sobe um passo, ou dois com ampliação, por 5 rodadas.", "Novato", "hebe"],
+  ["Murchar os Anos", "1", "Astúcia", "Instantâneo", "O alvo envelhece por um instante: a Agilidade, a Força ou o Vigor dele cai um passo, ou dois com ampliação, até o mínimo de d4. No fim de cada turno, ele rola Espírito: com sucesso recupera um passo, com ampliação se livra do efeito.", "Novato", "hebe"],
+  ["De Volta à Infância", "3", "Astúcia", "5 rodadas", "O alvo encolhe e vira criança por 5 rodadas. Se não quiser, resiste com Espírito. O Tamanho dele cai 2 pontos, a Força cai dois passos, até o mínimo de d4, e a Resistência cai 2, até o mínimo de 2.", "Experiente", "hebe"],
+  ["Golpe de Sorte", "1", "Astúcia", "5 rodadas", "A sorte sorri para um aliado ou para o próprio semideus. Um atributo ou perícia sobe um passo, ou dois com ampliação, por 5 rodadas.", "Novato", "tique"],
+  ["Azar", "1", "Astúcia", "Instantâneo", "Tudo começa a dar errado para o alvo. Um atributo ou perícia dele cai um passo, ou dois com ampliação, até o mínimo de d4. No fim de cada turno, ele rola Espírito: com sucesso recupera um passo, com ampliação se livra do azar.", "Novato", "tique"],
+  ["Moeda ao Ar", "1", "Astúcia", "Instantâneo", "O alvo rola Astúcia, com −2 se o semideus tirou ampliação. Se falhar, fica tão atrapalhado que não sabe por onde começar: Distraído e Vulnerável até o fim do próximo turno.", "Novato", "tique"],
+  ["Acidente Providencial", "1", "Astúcia", "Instantâneo", "Um escorregão, um vaso caindo, um ônibus passando na hora certa. Todos num Modelo Médio de Explosão dentro do alcance ficam Distraídos e rolam Força, com −2 se o semideus tirou ampliação. Quem falha é arremessado 2d6 quadros. Quem bate num obstáculo sofre 2d4 de dano. Só funciona com objetos soltos, terreno irregular ou trânsito por perto.", "Novato", "tique"],
+  ["Roda da Fortuna", "2", "Pessoal", "5 rodadas", "As balas erram por puro acaso. Por 5 rodadas, ataques contra o semideus sofrem −2, ou −4 com ampliação. Só funciona nele mesmo.", "Novato", "tique"],
+  ["Destino Revertido", "1", "Astúcia", "Instantâneo", "A sorte do inimigo acaba. O semideus encerra um poder ativo, ou corta um poder no momento em que é ativado, se estiver Aguardando. Ele rola Fé contra a perícia arcana do outro, com −2 se o poder vier de outro tipo de magia. Com ampliação, quem o ativou também fica Distraído.", "Experiente", "tique"],
+  ["Raio Gélido", "1", "Astúcia×2", "Instantâneo", "Uma lança de gelo atinge um alvo em alcance longo e causa 2d6 de dano, ou 3d6 com ampliação.", "Novato", "quione"],
+  ["Prisão de Gelo", "2", "Astúcia", "Instantâneo", "O gelo prende o alvo ao chão, que fica Enredado, ou Preso com ampliação. O gelo tem Dureza 5.", "Novato", "quione"],
+  ["Nevasca", "1", "Astúcia", "10 min", "Uma nevasca densa cobre um Modelo Grande de Explosão por 10 minutos e deixa a área Escura, ou totalmente sem visibilidade com ampliação.", "Novato", "quione"],
+  ["Estátua de Gelo", "1", "Astúcia", "Instantâneo", "O alvo congela aos poucos e passa a se mover só metade do normal. Com ampliação, se mover também gasta uma ação dele. No fim de cada turno, ele rola Espírito para se livrar do efeito.", "Experiente", "quione"],
+  ["Muralha de Gelo", "2", "Astúcia", "5 rodadas", "Um muro de gelo de 5 quadros de comprimento e 1 de altura, com Dureza 10, sobe do chão e dura 5 rodadas.", "Experiente", "quione"],
+  ["Tempestade de Inverno", "2", "Astúcia×2", "Instantâneo", "Granizo e estilhaços de gelo caem num Modelo Médio de Explosão em alcance longo. Todos na área sofrem 2d6 de dano, ou 3d6 com ampliação. Só funciona com frio, neve ou gelo na cena.", "Experiente", "quione"],
+  ["Luar", "1", "Astúcia", "10 min", "Uma luz prateada ilumina um Modelo Grande de Explosão por 10 minutos. Com ampliação, o semideus pode concentrá-la num feixe de 5 quadros.", "Novato", "selene"],
+  ["Raio Lunar", "1", "Astúcia×2", "Instantâneo", "Um feixe de luar atinge um alvo em alcance longo e causa 2d6 de dano, ou 3d6 com ampliação. Só funciona à noite.", "Novato", "selene"],
+  ["Fases da Lua", "1", "Astúcia", "5 rodadas", "Na lua crescente ou cheia, um atributo ou perícia de um aliado sobe um passo, ou dois com ampliação, por 5 rodadas. Na lua minguante ou nova, um atributo ou perícia de um inimigo cai um passo, ou dois com ampliação, e ele rola Espírito no fim de cada turno para se recuperar. O semideus sempre sabe a fase da lua. Só funciona à noite.", "Novato", "selene"],
+  ["Sono de Endimião", "1", "Astúcia", "1 hora", "O alvo rola Espírito, com −2 se o semideus tirou ampliação. Se falhar, dorme profundamente por uma hora. Barulho alto ou ser sacudido dão nova rolagem para acordar. Só funciona à noite.", "Experiente", "selene"],
+  ["Carruagem da Lua", "2", "Astúcia", "5 rodadas", "A carruagem prateada de Selene carrega o semideus por 5 rodadas. Ele voa com Movimentação 12, ou 24 com ampliação, mas não pode correr. Só funciona à noite.", "Veterano", "selene"],
+  ["Atração Lunar", "4", "Astúcia×2", "5 rodadas", "Por 5 rodadas, o semideus puxa e empurra coisas como a lua move as marés. Ele move objetos ou criaturas em alcance longo com Força d10, ou d12 com ampliação. Um alvo que não queira ser movido rola Espírito para escapar, de novo no começo de cada turno dele. Criaturas presas podem ser arremessadas até tantos quadros quanto a Astúcia do semideus e, se baterem em algo, sofrem Força+d6 de dano. Só funciona com a lua visível.", "Experiente", "selene"],
+  ["Pálpebras Pesadas", "1", "Astúcia", "Instantâneo", "O sono pesa sobre o alvo: o Perceber ou a Astúcia dele cai um passo, ou dois com ampliação, até o mínimo de d4. No fim de cada turno, ele rola Espírito: com sucesso recupera um passo, com ampliação desperta de vez.", "Novato", "hipnos"],
+  ["Descanso Relâmpago", "1", "Astúcia", "Instantâneo", "O alvo cochila por uma rodada inteira e acorda perdendo um nível de Fadiga, ou dois com ampliação, e sem o estado Abalado. Com ampliação, também sai de Atordoado.", "Novato", "hipnos"],
+  ["Bocejo Contagioso", "4", "Astúcia", "1 hora", "Todos num Modelo Médio de Explosão dentro do alcance rolam Espírito, com −2 se o semideus tirou ampliação. Quem falha dorme por uma hora. Barulho alto ou ser sacudido dão nova rolagem para acordar.", "Experiente", "hipnos"],
+  ["Névoa Sonolenta", "1", "Astúcia", "Instantâneo", "O alvo se arrasta como se estivesse sonhando e passa a se mover só metade do normal. Com ampliação, se mover também gasta uma ação dele. No fim de cada turno, ele rola Espírito para se livrar do efeito.", "Experiente", "hipnos"],
+  ["Águas do Lete", "2", "Astúcia", "30 min", "O alvo bebe algo que o semideus ofereceu e, depois de um minuto, rola Astúcia contra a Fé dele. Se perder, esquece um acontecimento de cerca de 30 minutos, ou várias horas de lembranças com ampliação. Se o alvo vencer, o semideus não pode tentar de novo nele por 24 horas.", "Veterano", "hipnos"],
+  ["Sonâmbulo", "2", "Astúcia", "5 rodadas", "O semideus rola Fé contra o Espírito de um alvo adormecido. Se vencer, por 5 rodadas o alvo se levanta e obedece a ordens que não firam a ele nem a quem ele ama, sem acordar. Com ampliação, obedece a qualquer ordem, mas pode rolar Espírito para recusar uma que o fira ou fira alguém querido. Só funciona em alvos dormindo.", "Veterano", "hipnos"],
+  ["Chama da Lareira", "1", "Astúcia", "5 rodadas", "Por 5 rodadas, o semideus controla o fogo ao redor: acende uma chama do tamanho de uma tocha, espalha ou apaga um fogo que já existe, ou lança uma pequena labareda que causa d6 de dano, ou d8 com ampliação. Não controla nenhum outro elemento.", "Novato", "hestia"],
+  ["Calor Reconfortante", "2", "Astúcia", "Instantâneo", "Até três aliados à vista perdem um nível de Fadiga e saem do estado Abalado. Com ampliação, perdem dois níveis e também saem de Atordoado. Só funciona perto de uma chama acesa.", "Novato", "hestia"],
+  ["Chama da Esperança", "1", "Astúcia", "5 rodadas", "Um atributo ou perícia de um aliado ou do próprio semideus sobe um passo, ou dois com ampliação, por 5 rodadas.", "Novato", "hestia"],
+  ["Lar Inviolável", "1", "Astúcia", "5 rodadas", "Um brilho cálido envolve o alvo por 5 rodadas. Poderes hostis sofrem −2 para afetá-lo, ou −4 com ampliação, e o dano deles contra ele cai na mesma medida.", "Novato", "hestia"],
+  ["Refeição Abençoada", "1", "Toque", "Instantâneo", "Durante uma refeição partilhada junto a uma lareira ou fogueira, o semideus toca um ferido. Ele remove um Ferimento sofrido na última hora, ou dois com ampliação.", "Novato", "hestia"],
+  ["Muro de Brasas", "2", "Astúcia", "5 rodadas", "Um muro de brasas de 5 quadros de comprimento e 1 de altura, com Dureza 10, sobe do chão e dura 5 rodadas. Quem encosta nele sofre 2d4 de dano. Só funciona com uma chama acesa por perto.", "Experiente", "hestia"],
+  ["Pânico", "4", "Astúcia", "Instantâneo", "O pavor que deu nome ao deus toma todos num Modelo Médio de Explosão dentro do alcance. Cada um faz teste de Medo, com −2 se o semideus tirou ampliação. Extras que falham ficam Apavorados. Cartas Selvagens que falham rolam na Tabela de Medo, somando +2 ao resultado se houve ampliação.", "Novato", "pa"],
+  ["Passo Caprino", "1", "Pessoal", "5 rodadas", "Por 5 rodadas, o semideus anda por paredes e penhascos como uma cabra, com metade da Movimentação, ou com toda ela e podendo correr com ampliação. Ganha +4 em Atletismo para escalar ou se agarrar. Só funciona nele mesmo.", "Novato", "pa"],
+  ["Melodia Silvestre", "1", "Toque", "Instantâneo", "O semideus toca uma flauta ou instrumento rústico e as plantas crescem ao som da música, prendendo um alvo, que fica Enredado, ou Preso com ampliação. As plantas têm Dureza 5. Só funciona em meio à natureza.", "Novato", "pa"],
+  ["Chamado Selvagem", "3", "Astúcia", "10 min", "Até três animais selvagens comuns, ou um bando pequeno, atendem ao chamado e obedecem por 10 minutos. Seguem ordens simples como cães bem treinados e atacam os inimigos do semideus. Com ampliação, superam até o próprio medo para obedecer.", "Novato", "pa"],
+  ["Forma Silvestre", "2", "Astúcia", "5 rodadas", "Por 5 rodadas, o semideus vira um animal selvagem pequeno, como bode, raposa ou corvo. Fica com a Agilidade, Força, Vigor e habilidades naturais do animal, mas mantém a própria Astúcia, Espírito e perícias. Na forma animal não fala nem ativa milagres. Com ampliação, a Força e o Vigor do animal sobem um passo.", "Novato", "pa"],
+  ["Bosque Vivo", "1", "Astúcia", "5 rodadas", "Uma dríade surge de uma árvore dentro do alcance e obedece ao semideus por 5 rodadas, agindo na mesma carta que ele. Perfil: todos os atributos d4, Lutar d4, Perceber d4, Furtividade d6, Movimentação 4, Aparar 4, Resistência 4. Ataca com galhos causando Força+d4, não sente medo e ignora 1 ponto de penalidade por Ferimento. Com ampliação, é Resiliente e aguenta um Ferimento antes de cair. Só funciona em meio à natureza.", "Novato", "pa"],
+  ["Toque da Morte", "1", "Toque", "Instantâneo", "O semideus toca o alvo com um frio que vai direto à alma e causa 2d6 de dano, ou 3d6 com ampliação.", "Novato", "tanatos"],
+  ["Ceifar", "1", "Astúcia", "5 rodadas", "A arma do semideus vira uma foice negra. Por 5 rodadas, causa +2 de dano, ou +4 com ampliação. Só funciona na arma dele.", "Novato", "tanatos"],
+  ["Último Suspiro", "1", "Astúcia", "Instantâneo", "O alvo sente a morte chegando: o Vigor dele cai um passo, ou dois com ampliação, até o mínimo de d4. No fim de cada turno, ele rola Espírito: com sucesso recupera um passo, com ampliação se livra do efeito.", "Novato", "tanatos"],
+  ["Asas Negras", "2", "Pessoal", "5 rodadas", "Asas negras se abrem nas costas do semideus por 5 rodadas. Ele voa com Movimentação 12, ou 24 com ampliação, mas não pode correr. Só funciona nele mesmo.", "Veterano", "tanatos"],
+  ["Despachar a Alma", "2", "Astúcia", "Instantâneo", "O semideus rola Fé contra o Espírito da criatura. Com sucesso, ela fica Abalada, e cada ampliação causa um Ferimento. Se for Incapacitada, a alma dela é levada para o Mundo Inferior. Só funciona contra espíritos, mortos-vivos e quem enganou a morte.", "Veterano", "tanatos"],
+  ["Invisível aos Vivos", "4", "Pessoal", "5 rodadas", "Ninguém vê a Morte chegar. Por 5 rodadas, tudo contra o semideus que depende de visão, inclusive Perceber para notá-lo, sofre −4, ou −6 com ampliação. Só funciona nele mesmo.", "Experiente", "tanatos"],
+  ["Visita Onírica", "1", "Pessoal", "30 min", "O semideus entra no sonho de alguém adormecido e cria um elo de 30 minutos com ele, a até 1,5 km, ou 8 km com ampliação. Os dois conversam dentro do sonho. Só funciona em alvos dormindo.", "Novato", "morfeu"],
+  ["Ler o Sonho", "1", "Astúcia", "Instantâneo", "O semideus rola Fé contra a Astúcia de um alvo adormecido. Se vencer, obtém uma resposta sincera a uma pergunta. Com ampliação, o alvo nem percebe a invasão. Só funciona em alvos dormindo.", "Novato", "morfeu"],
+  ["Formas do Sonho", "3", "Astúcia", "5 rodadas", "O semideus cria uma ilusão silenciosa e intangível do tamanho de um Modelo Médio de Explosão, que dura 5 rodadas. Quem tocar nela ou duvidar dela rola Astúcia, com −2 se ele tirou ampliação, para perceber a farsa.", "Novato", "morfeu"],
+  ["Embalar", "2", "Astúcia", "1 hora", "O alvo rola Espírito, com −2 se o semideus tirou ampliação. Se falhar, dorme por uma hora. Barulho alto ou ser sacudido dão nova rolagem para acordar.", "Experiente", "morfeu"],
+  ["Rosto do Sonho", "1", "Pessoal", "10 min", "Por 10 minutos, o semideus assume a aparência de outra pessoa do mesmo tamanho, roupas incluídas. Quem tiver motivo para desconfiar rola Perceber com −2, ou −4 se ele tirou ampliação. Só funciona nele mesmo.", "Experiente", "morfeu"],
+  ["Sonho Profético", "4", "Pessoal", "5 min", "O semideus adormece fazendo uma pergunta e sonha com a resposta. No sonho, conversa por cerca de 5 minutos com uma entidade que responde a tudo, de forma direta ou em símbolos, como o Mestre achar adequado. Com ampliação, as respostas são bem mais claras. Uma vez a cada 24 horas.", "Heroico", "morfeu"],
+  ["Encruzilhada da Escolha", "1", "Astúcia", "Instantâneo", "O alvo hesita entre dois caminhos. Ele rola Astúcia, com −2 se o semideus tirou ampliação. Se falhar, fica Distraído e Vulnerável até o fim do próximo turno.", "Novato", "jano"],
+  ["Previsão", "2", "Pessoal", "5 rodadas", "Uma das faces já viu o golpe chegando. Por 5 rodadas, ataques contra o semideus sofrem −2, ou −4 com ampliação. Só funciona nele mesmo.", "Novato", "jano"],
+  ["Portal", "1", "Pessoal", "Instantâneo", "O semideus abre uma porta e sai por outra até 12 quadros adiante, ou 24 com ampliação. Inimigos ao lado dele não ganham ataque livre. Se o destino estiver fora de vista, a rolagem tem −2. Só funciona atravessando uma porta, arco ou batente.", "Experiente", "jano"],
+  ["Fechar Passagem", "1", "Astúcia", "5 rodadas", "Uma porta de pedra se fecha e forma, por 5 rodadas, um muro de 5 quadros de comprimento e 1 de altura, com Dureza 10. Só funciona em portas, corredores e passagens.", "Experiente", "jano"],
+  ["Olhar para Trás", "2", "Toque", "Instantâneo", "A face voltada para o passado olha para trás. O semideus toca um objeto e vê o que aconteceu perto dele: até 5 anos atrás e 10 metros ao redor, ou 100 anos e 20 metros com ampliação.", "Experiente", "jano"],
+  ["Começos e Fins", "1", "Astúcia", "Instantâneo", "O semideus encerra o que já começou: acaba com um poder ativo, ou corta um poder no momento em que é ativado, se estiver Aguardando. Ele rola Fé contra a perícia arcana do outro, com −2 se o poder vier de outro tipo de magia. Com ampliação, quem o ativou também fica Distraído.", "Experiente", "jano"],
+  ["Pânico Desenfreado", "4", "Astúcia", "Instantâneo", "Todos num Modelo Médio de Explosão dentro do alcance fazem teste de Medo, com −2 se o semideus tirou ampliação. Extras que falham ficam Apavorados. Cartas Selvagens que falham rolam na Tabela de Medo, somando +2 ao resultado se houve ampliação.", "Novato", "fobos"],
+  ["Face do Terror", "1", "Astúcia", "Instantâneo", "Por um instante, o rosto do semideus vira o pior pesadelo do alvo, que rola Vigor, com −2 se ele tirou ampliação, ou fica Atordoado. Só funciona em quem consegue ver o rosto dele.", "Novato", "fobos"],
+  ["Pernas Bambas", "1", "Astúcia", "Instantâneo", "O medo trava as pernas do alvo, que passa a se mover só metade do normal. Com ampliação, se mover também gasta uma ação dele. No fim de cada turno, ele rola Espírito para se livrar do efeito.", "Experiente", "fobos"],
+  ["Ler o Medo", "1", "Astúcia", "Instantâneo", "O semideus rola Fé contra a Astúcia do alvo. Se vencer, obtém uma resposta sincera a uma pergunta. Com ampliação, o alvo nem percebe a invasão. Só funciona em alvos Abalados ou assustados.", "Novato", "fobos"],
+  ["Contágio do Medo", "1", "Astúcia", "Instantâneo", "O Espírito do alvo cai um passo, ou dois com ampliação, até o mínimo de d4. No fim de cada turno, ele rola Espírito: com sucesso recupera um passo, com ampliação se livra do efeito.", "Novato", "fobos"],
+  ["Pesadelo Desperto", "2", "Toque", "5 rodadas", "O maior medo do alvo aparece em carne e osso, mas só ele o vê, por 5 rodadas. A ilusão é silenciosa e não toca em nada. Se ele tocá-la ou duvidar dela, rola Astúcia, com −2 se o semideus tirou ampliação, para perceber que não é real.", "Novato", "fobos"],
+  ["Presságio Sombrio", "2", "Astúcia", "Instantâneo", "O alvo faz um teste de Medo, com −2 se o semideus tirou ampliação. Um Extra que falha fica Apavorado. Uma Carta Selvagem que falha rola na Tabela de Medo.", "Novato", "deimos"],
+  ["Pavor Paralisante", "1", "Astúcia", "Instantâneo", "Nada prende o alvo além do terror, mas ele fica Enredado, ou Preso com ampliação. Para se libertar, rola Espírito. Só funciona em quem consegue ver o semideus.", "Novato", "deimos"],
+  ["Escuridão Opressiva", "1", "Astúcia", "10 min", "Uma escuridão pesada cobre um Modelo Grande de Explosão por 10 minutos e deixa a área Escura, ou totalmente sem luz com ampliação.", "Novato", "deimos"],
+  ["Ansiedade", "1", "Astúcia", "Instantâneo", "O alvo rola Astúcia, com −2 se o semideus tirou ampliação. Se falhar, a ansiedade o paralisa: fica Distraído e Vulnerável até o fim do próximo turno.", "Novato", "deimos"],
+  ["Desespero", "1", "Astúcia", "Instantâneo", "Um atributo ou perícia do alvo cai um passo, ou dois com ampliação, até o mínimo de d4. No fim de cada turno, ele rola Espírito: com sucesso recupera um passo, com ampliação se livra do efeito.", "Novato", "deimos"],
+  ["Golpe do Pavor", "1", "Astúcia", "5 rodadas", "A arma do semideus bate mais forte em quem já está com medo. Por 5 rodadas, causa +2 de dano, ou +4 com ampliação. Só funciona contra alvos Abalados.", "Novato", "deimos"],
+  ["Sussurro dos Mortos", "1", "Astúcia", "10 min", "Por 10 minutos, o semideus conversa com espíritos e fantasmas na língua deles. Eles não são obrigados a responder. Só funciona com os mortos.", "Novato", "melinoe"],
+  ["Loucura Noturna", "1", "Astúcia", "Instantâneo", "O alvo rola Astúcia, com −2 se o semideus tirou ampliação. Se falhar, vê coisas que não estão ali e fica Distraído e Vulnerável até o fim do próximo turno.", "Novato", "melinoe"],
+  ["Grito do Além", "2", "Astúcia", "Instantâneo", "O alvo faz um teste de Medo, com −2 se o semideus tirou ampliação. Um Extra que falha fica Apavorado. Uma Carta Selvagem que falha rola na Tabela de Medo.", "Novato", "melinoe"],
+  ["Chamado dos Fantasmas", "3", "Astúcia", "5 rodadas", "Um fantasma surge dentro do alcance e obedece ao semideus por 5 rodadas, agindo na mesma carta que ele. Perfil: todos os atributos d4, Lutar d4, Perceber d4, Furtividade d6, Aparar 4, Resistência 4. Voa com Movimentação 12, ataca com Força+d4, não sente medo e ignora 1 ponto de penalidade por Ferimento. Com ampliação, é Resiliente e aguenta um Ferimento antes de cair. Só funciona à noite ou num cemitério.", "Novato", "melinoe"],
+  ["Possessão", "2", "Astúcia", "5 rodadas", "Um fantasma entra no corpo do alvo. O semideus rola Fé contra o Espírito dele. Se vencer, por 5 rodadas o alvo obedece a ordens que não firam a ele nem a quem ele ama. Com ampliação, obedece a qualquer ordem, mas pode rolar Espírito para recusar uma que o fira ou fira alguém querido. Só funciona à noite.", "Veterano", "melinoe"],
+  ["Forma Fantasmagórica", "4", "Pessoal", "5 rodadas", "Por 5 rodadas, o semideus vira fantasma. Atravessa paredes, e armas comuns passam através dele, mas também não consegue tocar nada físico. Milagres, magia e armas mágicas ainda o atingem. Só funciona nele mesmo.", "Heroico", "melinoe"],
+  ["Semear Discórdia", "3", "Astúcia", "Instantâneo", "Todos num Modelo Médio de Explosão dentro do alcance começam a discutir e rolam Astúcia, com −2 se o semideus tirou ampliação. Quem falha fica Distraído e Vulnerável até o fim do próximo turno.", "Novato", "eris"],
+  ["Intriga", "1", "Astúcia", "Instantâneo", "O Persuadir ou o Espírito do alvo cai um passo, ou dois com ampliação, até o mínimo de d4. No fim de cada turno, ele rola Espírito: com sucesso recupera um passo, com ampliação se livra do efeito.", "Novato", "eris"],
+  ["Ventríloquo", "1", "Pessoal", "Instantâneo", "O semideus imita qualquer voz ou som que conheça, saindo de um ponto até cinco vezes o alcance normal, com volume de até um grito. Usado para enganar alguém, o alvo resiste com Astúcia.", "Novato", "eris"],
+  ["Tudo Dá Errado", "2", "Astúcia", "Instantâneo", "Tropeços, empurrões e escadas que cedem atingem todos num Modelo Médio de Explosão dentro do alcance. Eles ficam Distraídos e rolam Força, com −2 se o semideus tirou ampliação. Quem falha é arremessado 2d6 quadros. Quem bate num obstáculo sofre 2d4 de dano.", "Novato", "eris"],
+  ["Pomo Dourado", "2", "Toque", "5 rodadas", "O alvo vê, por 5 rodadas, algo que ele precisa ter, de preferência nas mãos de um aliado dele. Só ele vê. A ilusão é silenciosa e não toca em nada. Se ele tocá-la ou duvidar dela, rola Astúcia, com −2 se o semideus tirou ampliação, para perceber a farsa.", "Novato", "eris"],
+  ["Briga Fratricida", "2", "Astúcia", "5 rodadas", "O semideus rola Fé contra o Espírito do alvo. Se vencer, por 5 rodadas o alvo ataca ou briga com um aliado escolhido pelo semideus, mas não vai matar alguém que ama. Com ampliação, só uma rolagem de Espírito evita o golpe mais grave. Não serve para outras ordens.", "Veterano", "eris"],
+  ["Paixão Ardente", "1", "Astúcia", "5 rodadas", "Um atributo ou perícia de um aliado ou do próprio semideus sobe um passo, ou dois com ampliação, por 5 rodadas.", "Novato", "eros"],
+  ["Ler o Coração", "1", "Astúcia", "Instantâneo", "O semideus rola Fé contra a Astúcia do alvo. Se vencer, descobre a verdade sobre um sentimento dele: quem ama, quem odeia, de quem tem ciúme. Com ampliação, o alvo nem percebe. Só revela sentimentos.", "Novato", "eros"],
+  ["Flecha de Chumbo", "1", "Astúcia", "Instantâneo", "Uma flecha de chumbo atinge o alvo e enche ele de repulsa. Ele faz um teste de Medo, com −2 se o semideus tirou ampliação. Um Extra que falha foge Apavorado. Uma Carta Selvagem que falha rola na Tabela de Medo. Só funciona se a flecha acertar.", "Novato", "eros"],
+  ["Asas de Eros", "2", "Pessoal", "5 rodadas", "Asas brancas se abrem nas costas do semideus por 5 rodadas. Ele voa com Movimentação 12, ou 24 com ampliação, mas não pode correr. Só funciona nele mesmo.", "Veterano", "eros"],
+  ["Flecha de Ouro", "2", "Astúcia", "5 rodadas", "Uma flecha dourada atinge o alvo, e o semideus rola Fé contra o Espírito dele. Se vencer, por 5 rodadas o alvo se apaixona pelo semideus e obedece a ordens que não firam a ele nem a quem ele ama. Com ampliação, obedece a qualquer ordem, mas pode rolar Espírito para recusar uma que o fira ou fira alguém querido. Só funciona se a flecha acertar.", "Veterano", "eros"],
+  ["Cupido Invisível", "4", "Pessoal", "5 rodadas", "Por 5 rodadas, tudo contra o semideus que depende de visão, inclusive Perceber para notá-lo, sofre −4, ou −6 com ampliação. Só funciona nele mesmo.", "Experiente", "eros"]
+];
+const CAT_PODER = { geral: { nome: 'Geral', cor: '#5b3f8c' }, semideus: { nome: 'Poderes de Semideus', cor: '#a07a22' } };
+const PODERES_TODOS = PODERES.concat(PODERES_SEMI);
+const deusDe = k => SEMIDEUSES.find(d => d.k === k) || null;
 
 /* armas: [nome, dano, PA, alcance, CdT, custo, notas] */
 const ARMAS = [
@@ -3142,7 +3392,8 @@ function cartaDe(tipo, it, f) {
     const maior = it.grav === 'maior';
     return { tipo: 'complicacao', nome: it.nome, linha: 'Complicação · ' + (maior ? 'Maior' : 'Menor'), cor: maior ? '#a3222c' : '#b5652a', req: '', desc: it.desc || '', arte: it.arte || null, nota: it.nota || '', selo: maior ? 'MAIOR' : 'MENOR' };
   }
-  return { tipo: 'poder', nome: it.nome, linha: 'Poder' + (it.trapping ? ' · ' + it.trapping : ''), cor: '#5b3f8c', req: '', desc: it.desc || '', arte: it.arte || null, nota: it.nota || '', selo: (it.pp || '?') + ' PP', meta: [['PP', it.pp], ['Alcance', it.alcance], ['Duração', it.duracao], ['Estágio', it.posto]] };
+  const dd = it.deus ? deusDe(it.deus) : null;
+  return { tipo: 'poder', nome: it.nome, linha: (dd ? 'Poder de Semideus · ' + dd.nome : 'Poder') + (it.trapping ? ' · ' + it.trapping : ''), cor: dd ? CAT_PODER.semideus.cor : '#5b3f8c', req: '', desc: it.desc || '', arte: it.arte || null, nota: it.nota || '', selo: (it.pp || '?') + ' PP', meta: [['PP', it.pp], ['Alcance', it.alcance], ['Duração', it.duracao], ['Estágio', it.posto]] };
 }
 function cartaHtml(c, { mini = false, grande = false, rodape = '' } = {}) {
   const sig = c.tipo === 'complicacao' ? '⚠' : c.tipo === 'poder' ? '✦' : '★';
@@ -3574,24 +3825,37 @@ function checarReq(f, req) {
   return { ok: !falta.length, falta, duvida };
 }
 function abrirCatalogo(chave, aoEscolher, { titulo, filtro, ficha } = {}) {
-  let busca = '', cat = '', soOk = false;
-  const fonte = chave === 'vantagens' ? VANTAGENS : chave === 'complicacoes' ? COMPLICACOES : PODERES;
+  let busca = '', cat = '', soOk = false, pcat = '', deus = '';
+  const ehPod = chave === 'poderes';
+  const fonte = chave === 'vantagens' ? VANTAGENS : chave === 'complicacoes' ? COMPLICACOES : PODERES_TODOS;
   const desenhar = () => {
     const q = busca.toLowerCase();
-    const l = fonte.map((x, i) => [x, i]).filter(([x]) => (!q || (x[0] + ' ' + (x[3] || x[2] || x[4])).toLowerCase().includes(q)) && (!cat || x[1] === cat) && (!filtro || filtro(x)) && (!soOk || checarReq(ficha, x[2]).ok));
-    $('#catLista').innerHTML = l.map(([x, i]) => {
+    const textoBusca = x => ehPod ? x[0] + ' ' + x[4] + (x[6] ? ' ' + (deusDe(x[6])?.nome || '') : '') : x[0] + ' ' + (x[3] || x[2] || x[4]);
+    const l = fonte.map((x, i) => [x, i]).filter(([x]) => (!q || textoBusca(x).toLowerCase().includes(q)) && (ehPod || !cat || x[1] === cat) && (!ehPod || ((!pcat || (pcat === 'geral' ? !x[6] : !!x[6])) && (!deus || x[6] === deus))) && (!filtro || filtro(x)) && (!soOk || checarReq(ficha, x[2]).ok));
+    if ($('#catDeus')) $('#catDeus').hidden = pcat !== 'semideus';
+    let topo = '';
+    if (ehPod && deus) { const d = deusDe(deus); if (d) topo = `<div class="cat-deus"><b>${esc(d.nome)} — ${esc(d.titulo)}</b>${d.extra ? `<small>${esc(d.extra)}</small>` : ''}${d.dom ? `<p><em>Dom de Sangue — ${esc(d.dom[0])}:</em> ${esc(d.dom[1])}</p>` : ''}</div>`; }
+    let ultDeus = null;
+    $('#catLista').innerHTML = topo + l.map(([x, i]) => {
       if (chave === 'vantagens') { const rq = ficha ? checarReq(ficha, x[2]) : null; return `<button class="cat-it ${rq && !rq.ok ? 'sem-req' : ''}" data-ci="${i}" style="--cc:${CAT_VANT[x[1]].cor}"><b>${esc(x[0])}</b><small class="cat-tag">${CAT_VANT[x[1]].nome} · ${esc(x[2])}</small>${rq ? `<small class="cat-req ${rq.ok ? 'ok' : 'falta'}">${rq.ok ? (rq.duvida.length ? '✓ requisitos (confira: ' + esc(rq.duvida.join(', ')) + ')' : '✓ cumpre os requisitos') : '✕ falta: ' + esc(rq.falta.join(', '))}</small>` : ''}<span>${esc(x[3])}</span></button>`; }
       if (chave === 'complicacoes') return `<button class="cat-it" data-ci="${i}" style="--cc:#a3222c"><b>${esc(x[0])}</b><small class="cat-tag">${esc(x[1])}</small><span>${esc(x[2])}</span></button>`;
-      return `<button class="cat-it" data-ci="${i}" style="--cc:#5b3f8c"><b>${esc(x[0])}</b><small class="cat-tag">${esc(x[5] || '')} · ${esc(x[1])} PP · ${esc(x[2])} · ${esc(x[3])}</small><span>${esc(x[4])}</span></button>`;
-    }).join('') || '<p class="vazio">Nada encontrado.</p>';
+      const dd = x[6] ? deusDe(x[6]) : null;
+      let cab = '';
+      if (!deus && !q && pcat === 'semideus' && x[6] !== ultDeus) { ultDeus = x[6]; cab = `<h4 class="cat-grupo">${esc(dd ? dd.nome + ' — ' + dd.titulo : '')}</h4>`; }
+      return `${cab}<button class="cat-it" data-ci="${i}" style="--cc:${dd ? CAT_PODER.semideus.cor : CAT_PODER.geral.cor}"><b>${esc(x[0])}</b><small class="cat-tag">${dd ? esc(dd.nome) + ' · ' : ''}${esc(x[5] || '')} · ${esc(x[1])} PP · ${esc(x[2])} · ${esc(x[3])}</small><span>${esc(x[4])}</span></button>`;
+    }).join('') || (topo + '<p class="vazio">Nada encontrado.</p>');
   };
   abrirModal(`<div class="cat-topo"><input class="inp" id="catBusca" placeholder="Buscar pelo nome ou efeito" autofocus aria-label="Buscar">
     ${chave === 'vantagens' ? `<select class="inp" id="catCat" aria-label="Categoria"><option value="">Todas as categorias</option>${Object.entries(CAT_VANT).map(([k, c]) => `<option value="${k}">${c.nome}</option>`).join('')}</select>` : ''}
+    ${ehPod ? `<select class="inp" id="catPCat" aria-label="Categoria de poder"><option value="">Todas as categorias</option>${Object.entries(CAT_PODER).map(([k, c]) => `<option value="${k}">${c.nome}</option>`).join('')}</select>
+      <select class="inp" id="catDeus" aria-label="Deidade" hidden><option value="">Todas as deidades</option>${[...new Set(SEMIDEUSES.map(d => d.grupo))].map(g => `<optgroup label="${esc(g)}">${SEMIDEUSES.filter(d => d.grupo === g).map(d => `<option value="${d.k}">${esc(d.nome)} — ${esc(d.titulo)}</option>`).join('')}</optgroup>`).join('')}</select>` : ''}
     ${chave === 'vantagens' && ficha ? `<label class="chk"><input type="checkbox" id="catOk" ${soOk ? 'checked' : ''}> Só as que ${esc(ficha.nome || 'o personagem')} pode pegar</label>` : ''}</div>
     <div class="cat-lista" id="catLista" data-scroll="cat"></div>`, { titulo: titulo || 'Catálogo', cls: 'largo' });
   $('#catBusca').oninput = e => { busca = e.target.value; desenhar(); };
   if ($('#catCat')) $('#catCat').onchange = e => { cat = e.target.value; desenhar(); };
   if ($('#catOk')) $('#catOk').onchange = e => { soOk = e.target.checked; desenhar(); };
+  if ($('#catPCat')) $('#catPCat').onchange = e => { pcat = e.target.value; if (pcat !== 'semideus') { deus = ''; $('#catDeus').value = ''; } desenhar(); };
+  if ($('#catDeus')) $('#catDeus').onchange = e => { deus = e.target.value; desenhar(); };
   $('#catLista').onclick = async ev => {
     const b = ev.target.closest('[data-ci]'); if (!b) return; const x = fonte[+b.dataset.ci];
     if (chave === 'vantagens' && ficha) { const rq = checarReq(ficha, x[2]); if (!rq.ok) { const ok = await confirmar(`<b>${esc(x[0])}</b> pede: ${esc(rq.falta.join(', '))}. Adicionar mesmo assim (com o aval do mestre)?`, 'Adicionar', false); if (!ok) return; if (!$('#catLista')) return abrirCatalogo(chave, aoEscolher, { titulo, filtro, ficha }); } }
@@ -3602,7 +3866,9 @@ function abrirCatalogo(chave, aoEscolher, { titulo, filtro, ficha } = {}) {
 function itemDoCatalogo(chave, x, gravEscolhida) {
   if (chave === 'vantagens') return { id: uid('v'), nome: x[0], cat: x[1], req: x[2], desc: x[3], arte: null, nota: '' };
   if (chave === 'complicacoes') { const g = gravEscolhida || (x[1] === 'maior' ? 'maior' : 'menor'); return { id: uid('c'), nome: x[0], grav: g, desc: x[2], arte: null, nota: '' }; }
-  return { id: uid('p'), nome: x[0], pp: x[1], alcance: x[2], duracao: x[3], desc: x[4], posto: x[5] || '', trapping: '', arte: null, nota: '' };
+  const it = { id: uid('p'), nome: x[0], pp: x[1], alcance: x[2], duracao: x[3], desc: x[4], posto: x[5] || '', trapping: '', arte: null, nota: '' };
+  if (x[6]) it.deus = x[6];
+  return it;
 }
 async function escolherGravidade(nome) {
   return new Promise(res => {
@@ -5187,6 +5453,7 @@ function bmTk(en, i, cena) {
   const t = S.tokens[bmChave(en.id)];
   const tam = (t && t.tam) || tamTk(cbInfo(en).tam);
   if (t) return { ...t, tam };
+  const todas = cbEntradas(true); const j = todas.findIndex(x => x.id === en.id); if (j >= 0) i = j; else i = Math.max(0, i || 0);
   const L = bmLimites(cena || bmCena()); const bx = Math.floor(L.x / BM_CELL) + 1, by = Math.floor(L.y / BM_CELL) + 1;
   return { x: bx + (i % 8), y: by + Math.floor(i / 8), tam, padrao: true };
 }
@@ -5705,16 +5972,25 @@ function bmMostrarPing(d) {
 const bmMetros = () => { const c = bmCena(); return (c && c.grade && c.grade.metros) || 2; };
 let bmMedidaUlt = null;
 function bmDesenharMedidaAtual() { if (bmMedidaUlt) bmDesenharMedida(...bmMedidaUlt); }
-function bmDesenharMedida(a, b, mov) {
+function bmDesenharMedida(a, b, mov, tam) {
   if (!bmNode) return; const svg = $('.bm-medida', bmNode); const leit = $('.bm-leitura', bmNode); if (!svg) return;
   if (!a) { svg.innerHTML = ''; leit.style.display = 'none'; bmMedidaUlt = null; return; }
-  bmMedidaUlt = [a, b, mov];
+  bmMedidaUlt = [a, b, mov, tam];
   const q = Math.max(Math.abs(Math.round((b.x - a.x) / BM_CELL)), Math.abs(Math.round((b.y - a.y) / BM_CELL)));
   const m = Math.round(q * bmMetros() * 10) / 10;
   let cls = '', extra = '';
   if (mov) { if (q <= mov.mov) { cls = 'ok'; extra = ' · dentro da Movimentação'; } else if (q <= mov.corrida) { cls = 'corrida'; extra = ' · exige Correr (+d6, −2 nas ações)'; } else { cls = 'longe'; extra = ' · além do que dá para correr'; } }
   const z = bmView.z;
-  svg.innerHTML = `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" class="bm-med-linha ${cls}" style="stroke-width:${4 / z}px;stroke-dasharray:${12 / z} ${8 / z}"/><circle cx="${a.x}" cy="${a.y}" r="${7 / z}" class="bm-med-ponto"/><circle cx="${b.x}" cy="${b.y}" r="${7 / z}" class="bm-med-ponto ${cls}"/>`;
+  if (tam) {
+    /* arraste de token: seta do centro da casa de origem até a borda do token, com contorno da casa de origem */
+    const d = Math.hypot(b.x - a.x, b.y - a.y); const meio = tam * BM_CELL / 2;
+    const ori = `<rect x="${a.x - meio}" y="${a.y - meio}" width="${meio * 2}" height="${meio * 2}" rx="${8}" class="bm-med-orig ${cls}" style="stroke-width:${2 / z}px;stroke-dasharray:${6 / z} ${5 / z}"/>`;
+    if (d < 1) { svg.innerHTML = ori; leit.style.display = 'none'; return; }
+    const ux = (b.x - a.x) / d, uy = (b.y - a.y) / d; const borda = Math.min(d, meio * 0.9);
+    const ex = b.x - ux * borda, ey = b.y - uy * borda; const p = 16 / z, l = 9 / z;
+    const ponta = `${ex},${ey} ${ex - ux * p - uy * l},${ey - uy * p + ux * l} ${ex - ux * p + uy * l},${ey - uy * p - ux * l}`;
+    svg.innerHTML = `${ori}<line x1="${a.x}" y1="${a.y}" x2="${ex - ux * p * 0.6}" y2="${ey - uy * p * 0.6}" class="bm-med-linha ${cls}" style="stroke-width:${4 / z}px;stroke-dasharray:${12 / z} ${8 / z}"/><circle cx="${a.x}" cy="${a.y}" r="${6 / z}" class="bm-med-ponto"/><polygon points="${ponta}" class="bm-med-ponta ${cls}"/>`;
+  } else svg.innerHTML = `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" class="bm-med-linha ${cls}" style="stroke-width:${4 / z}px;stroke-dasharray:${12 / z} ${8 / z}"/><circle cx="${a.x}" cy="${a.y}" r="${7 / z}" class="bm-med-ponto"/><circle cx="${b.x}" cy="${b.y}" r="${7 / z}" class="bm-med-ponto ${cls}"/>`;
   leit.style.display = 'block'; leit.className = 'bm-leitura ' + cls; leit.textContent = `${q} ${q === 1 ? 'quadro' : 'quadros'} · ${String(m).replace('.', ',')} m${extra}`;
 }
 
@@ -5769,7 +6045,7 @@ function bmLigarViewport(vp) {
       if (bmSel !== id || bmGaveta) { bmSel = id; bmGaveta = null; bmRender(); }
       if (en && !bmPodeMover(en) && bmDono(en)) toast('Aguarde sua vez na iniciativa para mover seu token.');
       if (en && bmPodeMover(en)) {
-        const ents = cbEntradas(); const t = bmTk(en, ents.indexOf(en));
+        const t = bmTk(en, 0);
         const el = $(`.bm-token[data-tk="${CSS.escape(id)}"]`, vp);
         bmArr = { tipo: 'token', id, el, ox: w.x - t.x * BM_CELL, oy: w.y - t.y * BM_CELL, x0: t.x, y0: t.y, tam: t.tam || 1, moveu: false, sx: ev.clientX, sy: ev.clientY, mov: bmMov(en) };
         if (el) el.classList.add('arrastando');
@@ -5801,11 +6077,12 @@ function bmLigarViewport(vp) {
       const a = bmArr; if (!a.moveu && Math.hypot(ev.clientX - a.sx, ev.clientY - a.sy) < 4) return;
       if (!a.el || !a.el.isConnected) { a.el = $(`.bm-token[data-tk="${CSS.escape(a.id)}"]`, vp); if (a.el) a.el.classList.add('arrastando'); }
       if (!a.el) return;
-      const nx = (w.x - a.ox) / BM_CELL, ny = (w.y - a.oy) / BM_CELL;
-      a.el.style.left = nx * BM_CELL + 'px'; a.el.style.top = ny * BM_CELL + 'px'; a.moveu = true; a.nx = nx; a.ny = ny;
+      const nx = Math.round((w.x - a.ox) / BM_CELL), ny = Math.round((w.y - a.oy) / BM_CELL);
+      a.moveu = true; if (a.nx === nx && a.ny === ny) return;
+      a.nx = nx; a.ny = ny; a.el.style.left = nx * BM_CELL + 'px'; a.el.style.top = ny * BM_CELL + 'px';
       if (a.el.classList.contains('com-luz')) { bmRenderEscuro(); bmRenderNevoa(); }
       const h = a.tam * BM_CELL / 2;
-      bmDesenharMedida({ x: a.x0 * BM_CELL + h, y: a.y0 * BM_CELL + h }, { x: Math.round(nx) * BM_CELL + h, y: Math.round(ny) * BM_CELL + h }, a.mov);
+      bmDesenharMedida({ x: a.x0 * BM_CELL + h, y: a.y0 * BM_CELL + h }, { x: nx * BM_CELL + h, y: ny * BM_CELL + h }, a.mov, a.tam);
     }
   });
   const fim = ev => {
@@ -5834,7 +6111,7 @@ function bmLigarViewport(vp) {
     if (a.tipo === 'token') {
       bmDesenharMedida(null);
       if (a.el) a.el.classList.remove('arrastando');
-      if (a.moveu) {
+      if (a.moveu && a.nx != null) {
         const L = bmLimites(bmCena()); const x = Math.round(a.nx), y = Math.round(a.ny);
         bmSalvarToken(a.id, { x: clamp(x, Math.floor(L.x / BM_CELL) - 2, Math.ceil((L.x + L.w) / BM_CELL) + 1), y: clamp(y, Math.floor(L.y / BM_CELL) - 2, Math.ceil((L.y + L.h) / BM_CELL) + 1) });
       } else {
@@ -6084,7 +6361,7 @@ const ESCUDO = [
     ] },
   ] },
   { id: 'condicoes', nome: 'Condições', ico: '◎', blocos: [] },
-  { id: 'poderes', nome: 'Superpoderes', ico: '✦', blocos: [
+  { id: 'poderes', nome: 'Poderes', ico: '✦', blocos: [
     { t: 'Compêndio de Superpoderes', itens: [
       ['Como funcionam', 'Poderes comprados com pontos na criação e sempre ligados. Não se gasta PP nem se rola perícia arcana para ativar.'],
       ['Atacar com poder', 'Atirar (distância), Lutar (corpo a corpo) ou Atletismo (arremesso). Ampliação +d6 como qualquer arma.'],
@@ -6101,10 +6378,20 @@ const ESCUDO = [
       ['Imunidades', 'Cartas Selvagens com superpoderes são imunes a Golpe de Misericórdia. Defensor Desarmado não vale.'],
     ] },
     { t: 'Poderes do livro básico', itens: [
-      ['Ativar', 'Ação: rolar a perícia arcana. Sucesso ativa; ampliação melhora o efeito. Gasta os PP do poder.'],
+      ['Ativar', 'Ação: rolar a perícia arcana. 4+ ativa e gasta todos os PP; ampliação melhora o efeito. Ataques usam a própria rolagem como teste de ataque.'],
       ['Falha', 'O poder não funciona e gasta 1 PP.'],
-      ['Recarga', '5 PP por hora de descanso, ou 5 PP por Bene.'],
-      ['Manter', 'Poderes com duração podem ser mantidos (custo por rodada); cada poder mantido dá −1 em novas ativações.'],
+      ['Choque de Retorno', 'Falha crítica: 1 nível de Fadiga e todos os poderes ativos terminam.'],
+      ['Reduzir', 'Pagar menos PP que o custo: −1 na rolagem por PP a menos. Falha vira falha crítica.'],
+      ['Modificadores', 'Escolhidos antes de rolar; cada um soma PP ao custo.'],
+      ['Manter', '1 PP por alvo para mais uma duração base. Encerrar é ação livre.'],
+      ['Recarga', '5 PP por hora de descanso (10 com Recarga Rápida, 20 com a Aprimorada). Não recarrega mantendo poderes. 1 Bene = +5 PP.'],
+      ['Ações múltiplas', 'Cada ativação é uma ação: duas no turno, −2 em cada.'],
+    ] },
+    { t: 'Poderes de Semideus', itens: [
+      ['Como funcionam', 'Seguem as regras do livro básico (PP, ativação, ampliação). A perícia arcana é Fé.'],
+      ['Dom de Sangue', 'Cada deidade dá uma habilidade passiva ao filho, sempre ativa. Algumas exigem uma Complicação.'],
+      ['Restrições', 'Muitos poderes só funcionam sob uma condição (céu aberto, à noite, perto de água...). Sem a condição, não ativa.'],
+      ['Catálogo', 'Na ficha, em Poderes, escolha a categoria Poderes de Semideus e filtre pela deidade.'],
     ] },
   ] },
   { id: 'testes', nome: 'Testes e ferramentas', ico: '🎲', blocos: [

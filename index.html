@@ -1171,6 +1171,20 @@ body.escudo-on { overflow: hidden; }
 .esc-escudo { color: var(--papel); }
 .col-a, .col-b { grid-template-columns: minmax(0, 1fr); } .box-c > .clista { width: 100%; }
 
+
+/* ---------- v7: menu do token, limpar rolagens, foto recortada ---------- */
+.bm-tk-img.com-foto { position: relative; overflow: hidden; }
+.bm-tk-img .recorte, .bm-tok-foto .recorte { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.bm-tok-foto { position: relative; overflow: hidden; display: block; flex: none; width: 42px; height: 42px; border-radius: 50%; border: 2px solid var(--tinta); }
+.bm-tok-info .bm-tok-foto img { border: 0; border-radius: 0; width: 100%; height: 100%; }
+.tk-menu { position: fixed; z-index: 9000; min-width: 220px; background: var(--papel); color: var(--tinta); border: 1px solid var(--linha2); border-radius: 10px; box-shadow: 0 12px 32px rgba(0, 0, 0, .35); padding: 6px; display: grid; gap: 2px; }
+.tk-menu-tit { font-weight: 700; font-size: .85rem; padding: 6px 10px 4px; border-bottom: 1px solid var(--linha); margin-bottom: 4px; }
+.tk-menu button { display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left; background: none; border: 0; border-radius: 7px; padding: 8px 10px; font: inherit; color: inherit; cursor: pointer; }
+.tk-menu button:hover, .tk-menu button:focus-visible { background: var(--papel3); outline: none; }
+.tk-menu kbd { font: .72rem var(--f-mono, monospace); border: 1px solid var(--linha2); border-radius: 4px; padding: 1px 5px; opacity: .7; }
+.rol-win .win-bar .rol-limpar { margin-left: auto; margin-right: 6px; }
+.rol-win .win-bar .rol-limpar svg { width: 16px; height: 16px; }
+.cria-op.perigo-op b { color: var(--verm); }
 </style>
 </head>
 <body data-view="carregando">
@@ -2443,6 +2457,13 @@ const Img = {
   },
 };
 /* moldura com enquadramento ajustável: {ref, x, y, z} */
+/* <img> com o recorte salvo no retrato (posição x/y e zoom), para caber em qualquer moldura com overflow escondido */
+function imgRecorte(img) {
+  if (!img) return '';
+  const ref = img.ref || (typeof img === 'string' ? img : ''); const src = ref ? Img.src(ref) : ''; if (!src) return '';
+  const x = img.x != null ? img.x : 50, y = img.y != null ? img.y : 50, z = img.z || 1;
+  return `<img class="recorte" src="${esc(src)}" alt="" draggable="false" style="object-position:${x}% ${y}%;transform:scale(${z});transform-origin:${x}% ${y}%">`;
+}
 function quadro(img, cls = '', vazio = '') {
   const src = img && img.ref ? Img.src(img.ref) : '';
   const x = img && img.x != null ? img.x : 50, y = img && img.y != null ? img.y : 50, z = img && img.z ? img.z : 1;
@@ -3002,7 +3023,9 @@ A.voltarHome = async () => {
    ===================================================================== */
 let rolVistas = null;
 function novasRolagens(l) {
-  const vis = l.filter(r => !r.secreto || S.gm || r.autor === S.user.uname);
+  rolUltLista = l;
+  const limpo = rolLimpoEm();
+  const vis = l.filter(r => (!r.secreto || S.gm || r.autor === S.user.uname) && (r.ts || 0) > limpo);
   if (rolVistas) {
     const novas = vis.filter(r => !rolVistas.has(r.id));
     if (S.rolW.min) S.naoLidas += novas.length;
@@ -3013,6 +3036,26 @@ function novasRolagens(l) {
   renderRolagensWidget();
   if (S.gm && l.length >= 80 && !novasRolagens.podando) { novasRolagens.podando = true; podarRolagens().finally(() => { novasRolagens.podando = false; }); }
 }
+/* "limpar só para mim": guarda a hora da limpeza neste navegador, por campanha */
+const rolLimpoKey = () => 'wc.rolLimpo.' + (S.camp ? S.camp.id : '');
+function rolLimpoEm() { return S.camp ? (+lsGet(rolLimpoKey(), 0) || 0) : 0; }
+let rolUltLista = [];
+A.rolLimpar = () => {
+  const so = `<button class="cria-op" data-a="rolLimparMeu"><b>Limpar só para mim</b><span>Some da sua janela. Os outros continuam vendo o histórico.</span></button>`;
+  const todos = S.gm ? `<button class="cria-op perigo-op" data-a="rolLimparTodos"><b>Apagar para toda a mesa</b><span>Exclui todas as rolagens da campanha. Não dá para desfazer.</span></button>` : '';
+  abrirModal(`<div class="escolha-cria">${so}${todos}</div>`, { titulo: 'Limpar histórico de rolagens' });
+};
+A.rolLimparMeu = () => {
+  lsSet(rolLimpoKey(), Date.now()); fecharModal();
+  novasRolagens(rolUltLista); toast('Histórico limpo na sua tela.', 'ok');
+};
+A.rolLimparTodos = async () => {
+  if (!S.gm) return; fecharModal();
+  if (!await confirmar('Apagar <b>todas</b> as rolagens da campanha para todos os jogadores?', 'Apagar tudo')) return;
+  const todas = await D.list(cpath('rolagens'));
+  await Promise.all(todas.map(r => D.del(cpath('rolagens/' + r.id)).catch(() => { })));
+  S.rolagens = []; rolVistas = new Set(); renderRolagensWidget(); toast('Histórico de rolagens apagado.', 'ok');
+};
 async function podarRolagens() {
   const todas = await D.list(cpath('rolagens'), { orderBy: ['ts', 'desc'] });
   for (const r of todas.slice(150)) await D.del(cpath('rolagens/' + r.id)).catch(() => { });
@@ -3043,7 +3086,7 @@ function renderRolagensWidget() {
   }
   const ult = S.rolagens.slice(0, 40);
   w.innerHTML = `<section class="rol-win win" aria-label="Histórico de rolagens">
-    <div class="win-bar"><span class="win-tit">${ICO.dado} Rolagens da mesa</span><button class="win-x" data-a="rolMin" title="Minimizar" aria-label="Minimizar histórico">${ICO.min}</button></div>
+    <div class="win-bar"><span class="win-tit">${ICO.dado} Rolagens da mesa</span>${ult.length ? `<button class="win-x rol-limpar" data-a="rolLimpar" title="Limpar histórico" aria-label="Limpar histórico de rolagens">${ICO.lixo}</button>` : ''}<button class="win-x" data-a="rolMin" title="Minimizar" aria-label="Minimizar histórico">${ICO.min}</button></div>
     <ol class="rol-lista" data-scroll="rol">${ult.length ? ult.map(rolagemHtml).join('') : '<li class="vazio">Nenhuma rolagem ainda. Clique em um atributo ou perícia da ficha para rolar.</li>'}</ol>
   </section>`;
 }
@@ -5061,7 +5104,35 @@ A.cbCondTirar = el => { const en = cbEn(el.dataset.id); if (en) cbPatchEnt(en, {
 CH.cbCondAdd = el => { const en = cbEn(el.dataset.id); if (en && el.value) cbPatchEnt(en, { condicoes: [...new Set([...cbInfo(en).conds, el.value])] }); };
 A.cbDefender = el => { const en = cbEn(el.dataset.id); if (!en) return; const c = cbInfo(en).conds; cbPatchEnt(en, { condicoes: c.includes('defendendo') ? c.filter(x => x !== 'defendendo') : [...c, 'defendendo'] }); };
 A.cbEspera = el => { const en = cbEn(el.dataset.id); if (!en) return; cbSalvar({ entradas: { [en.id]: { espera: !en.e.espera } } }); };
-A.cbOcultar = el => { const en = cbEn(el.dataset.id); if (en) cbSalvar({ entradas: { [en.id]: { oculto: !en.e.oculto } } }); };
+A.cbOcultar = el => { const en = cbEn(el.dataset.id); fecharMenuToken(); if (!en || !S.gm) return; cbSalvar({ entradas: { [en.id]: { oculto: !en.e.oculto } } }); toast(en.e.oculto ? `${esc(en.nome)} agora está visível para todos.` : `${esc(en.nome)} está oculto dos jogadores.`, 'ok'); };
+/* menu rápido do token (botão direito no mapa ou na iniciativa) — só o Mestre */
+function fecharMenuToken() { const m = $('#tkMenu'); if (m) m.remove(); }
+function abrirMenuToken(id, x, y) {
+  const en = cbEn(id); if (!en || !S.gm) return; fecharMenuToken();
+  const m = document.createElement('div'); m.id = 'tkMenu'; m.className = 'tk-menu'; m.setAttribute('role', 'menu');
+  m.innerHTML = `<div class="tk-menu-tit">${esc(en.nome)}</div>
+    <button role="menuitem" data-a="cbOcultar" data-id="${esc(id)}">${en.e.oculto ? '👁 Mostrar aos jogadores' : '🫥 Ocultar dos jogadores'}<kbd>H</kbd></button>
+    <button role="menuitem" data-a="cbRemover" data-id="${esc(id)}" class="perigo-txt">✕ Tirar do combate<kbd>Del</kbd></button>`;
+  document.body.appendChild(m);
+  const r = m.getBoundingClientRect();
+  m.style.left = Math.min(x, innerWidth - r.width - 8) + 'px'; m.style.top = Math.min(y, innerHeight - r.height - 8) + 'px';
+  m.querySelector('button').focus();
+}
+document.addEventListener('pointerdown', ev => { if (!ev.target.closest('#tkMenu')) fecharMenuToken(); }, true);
+document.addEventListener('keydown', ev => {
+  if (ev.key === 'Escape') { fecharMenuToken(); return; }
+  /* atalhos do Mestre para o token selecionado no mapa (funcionam mesmo se o foco saiu do mapa) */
+  if (!bmSel || !S.gm || ev.ctrlKey || ev.metaKey || ev.altKey || ev.repeat) return;
+  if (ev.target.closest && ev.target.closest('input, select, textarea, [contenteditable]')) return;
+  if (!$('.bm-vp') || ($('#modal') && $('#modal').innerHTML.trim())) return;
+  const k = ev.key.toLowerCase();
+  if (k === 'h') { ev.preventDefault(); A.cbOcultar({ dataset: { id: bmSel } }); }
+  else if (k === 'delete' || k === 'backspace') { ev.preventDefault(); A.cbRemover({ dataset: { id: bmSel } }); }
+});
+document.addEventListener('contextmenu', ev => {
+  const alvo = ev.target.closest && ev.target.closest('.bm-token[data-tk], .ci2[data-id]'); if (!alvo || !S.gm) return;
+  ev.preventDefault(); abrirMenuToken(alvo.dataset.tk || alvo.dataset.id, ev.clientX, ev.clientY);
+});
 A.cbDanoArma = el => { const en = cbEn(el.dataset.id); if (!en) return; const prev = S.fichaAberta; S.fichaAberta = en.ficha.id; A.dano(el); S.fichaAberta = prev; };
 A.cbPer = el => { const en = cbEn(el.dataset.id); if (en) rolarDaFicha(en.ficha, 'per', el.dataset.k); };
 A.cbAtr = el => { const en = cbEn(el.dataset.id); if (en) rolarDaFicha(en.ficha, 'atr', el.dataset.k); };
@@ -5203,6 +5274,9 @@ A.cbAddModal = () => {
 };
 A.cbEntrar = async el => { await cbSalvar({ entradas: { [uid('e')]: { ref: 'pc:' + el.dataset.id, carta: null } } }); toast('Você entrou no combate. Aguarde o mestre distribuir as cartas.'); };
 A.cbRemover = async el => {
+  const alvo = cbEn(el.dataset.id); fecharMenuToken();
+  if (alvo && !await confirmar(`Tirar <b>${esc(alvo.nome)}</b> do combate? O token sai do mapa e da iniciativa.`, 'Tirar do combate')) return;
+  if (bmSel === el.dataset.id) bmSel = null;
   const cb = cbEstado(); const ent = { ...(cb.entradas || {}) }; const e = ent[el.dataset.id]; delete ent[el.dataset.id];
   await cbSalvarTudo({ ...cb, entradas: ent, turno: cb.turno === el.dataset.id ? null : cb.turno });
   if (e && e.ref && e.ref.startsWith('npc:')) { const n = S.npcs.find(x => x.id === e.ref.slice(4)); if (n && n.temp) await D.del(cpath('npcs/' + n.id)); }
@@ -5494,8 +5568,8 @@ function bmSalvarToken(eid, patch) {
 const bmMov = en => { const i = cbInfo(en); return { mov: i.mov, corrida: i.mov + 6 }; };
 function bmTokenInner(en, t) {
   const i = cbInfo(en); const ver = bmMestre() || en.tipo === 'pc';
-  const ret = en.ficha && en.ficha.retrato ? Img.src(en.ficha.retrato.ref || en.ficha.retrato) : '';
-  const foto = ret ? `<span class="bm-tk-img" style="background-image:url('${esc(ret)}')"></span>` : `<span class="bm-tk-img vazio">${esc((en.nome || '?').trim().charAt(0).toUpperCase())}</span>`;
+  const ret = en.ficha && en.ficha.retrato ? imgRecorte(en.ficha.retrato) : '';
+  const foto = ret ? `<span class="bm-tk-img com-foto">${ret}</span>` : `<span class="bm-tk-img vazio">${esc((en.nome || '?').trim().charAt(0).toUpperCase())}</span>`;
   const vida = ver && i.maxF ? `<span class="bm-tk-vida ${i.feridas >= i.maxF ? 'baixa' : i.feridas ? 'media' : ''}">${Array.from({ length: i.maxF }, (_, k) => `<i class="${k < i.maxF - i.feridas ? 'on' : ''}"></i>`).join('')}</span>` : '';
   const conds = [...(i.abalado ? ['abalado'] : []), ...i.conds.filter(c => c !== 'abalado')];
   const carta = en.carta ? `<span class="bm-tk-carta ${en.carta.cor || ''}">${en.carta.curinga ? '★' : esc(en.carta.v)}</span>` : '';
@@ -5671,11 +5745,11 @@ function bmPainelHtml(cena, ents) {
   if (en) {
     const i = cbInfo(en); const pode = cbPode(en); const dis = pode ? '' : 'disabled'; const ver = mestre || en.tipo === 'pc';
     const t = bmTk(en, ents.indexOf(en), cena);
-    const ret = en.ficha && en.ficha.retrato ? Img.src(en.ficha.retrato.ref || en.ficha.retrato) : '';
+    const ret = en.ficha && en.ficha.retrato ? imgRecorte(en.ficha.retrato) : '';
     const pips = Array.from({ length: Math.max(i.maxF, 1) }, (_, k) => `<button class="pip ${i.feridas > k ? 'on' : ''}" data-a="cbPip" data-id="${en.id}" data-i="${k + 1}" ${dis} aria-label="Ferimento ${k + 1}"></button>`).join('');
     const conds = Object.entries(CONDICOES).filter(([k]) => k !== 'abalado' && k !== 'espera');
     tok = `<div class="bm-box"><h5>Token</h5>
-      <div class="bm-tok-info">${ret ? `<img src="${esc(ret)}" alt="">` : `<span class="bm-tok-ini">${esc((en.nome || '?').charAt(0))}</span>`}<div><b>${esc(en.nome)}</b><small>${en.tipo === 'pc' ? 'Personagem' + (en.ficha.dono ? ' · ' + esc(nomeDe(en.ficha.dono)) : '') : en.tipo === 'npc' ? (en.ficha.carta === 'selvagem' ? '★ Carta Selvagem' : 'Extra') : 'Avulso'}${en.carta ? ' · carta ' + esc(cartaTxt(en.carta)) : ''}</small></div></div>
+      <div class="bm-tok-info">${ret ? `<span class="bm-tok-foto">${ret}</span>` : `<span class="bm-tok-ini">${esc((en.nome || '?').charAt(0))}</span>`}<div><b>${esc(en.nome)}</b><small>${en.tipo === 'pc' ? 'Personagem' + (en.ficha.dono ? ' · ' + esc(nomeDe(en.ficha.dono)) : '') : en.tipo === 'npc' ? (en.ficha.carta === 'selvagem' ? '★ Carta Selvagem' : 'Extra') : 'Avulso'}${en.carta ? ' · carta ' + esc(cartaTxt(en.carta)) : ''}</small></div></div>
       ${ver ? `<div class="bm-tok-stats"><span>🛡 <b>${i.aparar}${i.conds.includes('defendendo') ? '+4' : ''}</b> Aparar</span><span>⛨ <b>${i.res}${i.arm ? `(${i.arm})` : ''}</b> Res.</span><span>👣 <b>${i.mov}</b> quadros</span></div>` : ''}
       <label>Ferimentos${i.maxF ? '' : ' (Extra)'}</label><div class="pips">${pips}${cbFora(en, i) ? '<span class="inc on">INC</span>' : ''}</div>
       <button class="toggle bm-ab ${i.abalado ? 'on' : ''}" data-a="cbAbalado" data-id="${en.id}" ${dis} aria-pressed="${i.abalado}">💫 ${i.abalado ? 'Abalado' : 'Não abalado'}</button>
@@ -5685,7 +5759,8 @@ function bmPainelHtml(cena, ents) {
       <label>Luz</label>
       <div class="seg mini bm-luz-seg">${[['', 'Apagada', ''], ['tocha', 'Tocha', '🔥'], ['lanterna', 'Lanterna', '🔦']].map(([k, n, ic]) => `<button type="button" class="seg-b ${(t.luz || '') === k ? 'on' : ''}" data-bm="luz" data-v="${k}" ${pode ? '' : 'disabled'} title="${k ? `${n}: ilumina ${BM_LUZES[k].escuro} quadros na escuridão` : 'Sem luz'}">${ic} ${n}</button>`).join('')}</div>
       ${mestre ? `<label>Tamanho no mapa</label><div class="seg mini">${[1, 2, 3, 4].map(n => `<button type="button" class="seg-b ${(t.tam || 1) === n ? 'on' : ''}" data-bm="tam" data-v="${n}">${n}×${n}</button>`).join('')}</div>
-        <div class="bm-linha"><button class="btn sm ${en.e.oculto ? 'pri' : 'fant'}" data-a="cbOcultar" data-id="${en.id}">${en.e.oculto ? '🫥 Oculto dos jogadores' : '👁 Visível a todos'}</button><button class="btn sm fant perigo-txt" data-a="cbRemover" data-id="${en.id}">Tirar do combate</button></div>` : ''}
+        <div class="bm-linha"><button class="btn sm ${en.e.oculto ? 'pri' : 'fant'}" data-a="cbOcultar" data-id="${en.id}">${en.e.oculto ? '🫥 Oculto dos jogadores' : '👁 Visível a todos'}</button><button class="btn sm fant perigo-txt" data-a="cbRemover" data-id="${en.id}">✕ Tirar do combate</button></div>
+        <p class="bm-dica-txt">Atalhos: <b>H</b> oculta/mostra · <b>Del</b> tira do combate · botão direito no token abre o menu.</p>` : ''}
       <p class="bm-dica-txt">${bmPodeMover(en) ? 'Arraste para mover · setas movem 1 quadro · duplo clique abre a ficha.' : bmDono(en) ? 'Aguarde sua vez na iniciativa para mover.' : 'Você não controla este token.'}</p>
       ${pode || mestre ? `<button type="button" class="btn sm" data-bm="ficha" data-v="${en.id}">Abrir ficha de combate</button>` : ''}
     </div>`;

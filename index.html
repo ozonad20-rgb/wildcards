@@ -1185,6 +1185,21 @@ body.escudo-on { overflow: hidden; }
 .rol-win .win-bar .rol-limpar { margin-left: auto; margin-right: 6px; }
 .rol-win .win-bar .rol-limpar svg { width: 16px; height: 16px; }
 .cria-op.perigo-op b { color: var(--verm); }
+.rol-win .rol-lista { flex: 1; min-height: 0; } .rol-form { flex: none; } .rol-limpar[hidden] { display: none !important; }
+.rol-form { border-top: 1px solid var(--linha); padding: 10px 12px 12px; display: grid; gap: 8px; background: var(--papel2); }
+.rol-form-linha { display: flex; gap: 6px; } .rol-form-linha .inp { flex: 1; min-width: 0; }
+.rol-form-linha .btn svg { width: 15px; height: 15px; }
+.rol-form-op { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.rol-rapido { border: 1px solid var(--linha2); background: var(--papel); color: var(--tinta); border-radius: 6px; padding: 3px 7px; font-size: .78rem; cursor: pointer; }
+.rol-rapido:hover { background: var(--tinta); color: var(--papel); }
+.rol-form-op .chk.mini { font-size: .78rem; margin-left: 4px; display: inline-flex; align-items: center; gap: 4px; }
+.rol-form-erro { margin: 0; color: var(--verm); font-size: .8rem; }
+.gal-item { position: relative; } .gal-item.oculta .gal-thumb img { opacity: .55; filter: grayscale(.5); }
+.gal-item.oculta { outline: 2px dashed var(--linha2); outline-offset: 2px; }
+.gal-oculta-selo { position: absolute; top: 8px; left: 8px; z-index: 2; background: rgba(20, 18, 15, .82); color: #fff; font-size: .72rem; font-weight: 700; padding: 3px 8px; border-radius: 999px; pointer-events: none; }
+.ap-it { position: relative; }
+.gal-oc-bt { font-size: .75rem; }
+.gal-oculta-op { margin: -4px 0 12px; font-size: .85rem; }
 </style>
 </head>
 <body data-view="carregando">
@@ -3085,10 +3100,52 @@ function renderRolagensWidget() {
     return;
   }
   const ult = S.rolagens.slice(0, 40);
+  const listaHtml = ult.length ? ult.map(rolagemHtml).join('') : '<li class="vazio">Nenhuma rolagem ainda. Clique em um atributo ou perícia da ficha, ou digite um dado aqui embaixo.</li>';
+  /* janela já aberta: só troca a lista, para não apagar o que a pessoa está digitando */
+  const lista = $('.rol-lista', w);
+  if (lista && $('.rol-form', w)) {
+    if (lista._html !== listaHtml) { lista.innerHTML = listaHtml; lista._html = listaHtml; lista.scrollTop = 0; }
+    const lb = $('.rol-limpar', w); if (lb) lb.hidden = !ult.length;
+    return;
+  }
   w.innerHTML = `<section class="rol-win win" aria-label="Histórico de rolagens">
-    <div class="win-bar"><span class="win-tit">${ICO.dado} Rolagens da mesa</span>${ult.length ? `<button class="win-x rol-limpar" data-a="rolLimpar" title="Limpar histórico" aria-label="Limpar histórico de rolagens">${ICO.lixo}</button>` : ''}<button class="win-x" data-a="rolMin" title="Minimizar" aria-label="Minimizar histórico">${ICO.min}</button></div>
-    <ol class="rol-lista" data-scroll="rol">${ult.length ? ult.map(rolagemHtml).join('') : '<li class="vazio">Nenhuma rolagem ainda. Clique em um atributo ou perícia da ficha para rolar.</li>'}</ol>
+    <div class="win-bar"><span class="win-tit">${ICO.dado} Rolagens da mesa</span><button class="win-x rol-limpar" data-a="rolLimpar" title="Limpar histórico" aria-label="Limpar histórico de rolagens" ${ult.length ? '' : 'hidden'}>${ICO.lixo}</button><button class="win-x" data-a="rolMin" title="Minimizar" aria-label="Minimizar histórico">${ICO.min}</button></div>
+    <ol class="rol-lista" data-scroll="rol">${listaHtml}</ol>
+    <form class="rol-form" id="rolForm" autocomplete="off">
+      <div class="rol-form-linha">
+        <input class="inp mono" id="rolExpr" placeholder="1d6, 3d5+2, 2d8+d4…" aria-label="Dados para rolar" value="${esc(S.rolExpr || '')}" spellcheck="false">
+        <button class="btn pri sm" type="submit">${ICO.dado} Rolar</button>
+      </div>
+      <div class="rol-form-op">
+        ${['d4', 'd6', 'd8', 'd10', 'd12', 'd20'].map(d => `<button type="button" class="rol-rapido mono" data-rolrap="${d}" title="Rolar 1${d}">${d}</button>`).join('')}
+        <label class="chk mini" title="No Savage os dados explodem (rolam de novo) ao tirar o valor máximo"><input type="checkbox" id="rolExplode" ${S.rolExplode === false ? '' : 'checked'}> Explodir</label>
+        ${S.gm ? `<label class="chk mini" title="Só o Mestre vê"><input type="checkbox" id="rolSecreta" ${S.rolSecreta ? 'checked' : ''}> Secreta</label>` : ''}
+      </div>
+      <p class="rol-form-erro" id="rolErro" role="alert" hidden></p>
+    </form>
   </section>`;
+  $('.rol-lista', w)._html = listaHtml;
+  const form = $('#rolForm', w); const inp = $('#rolExpr', w);
+  inp.oninput = () => { S.rolExpr = inp.value; $('#rolErro').hidden = true; };
+  $('#rolExplode', w).onchange = e => { S.rolExplode = e.target.checked; };
+  if ($('#rolSecreta', w)) $('#rolSecreta', w).onchange = e => { S.rolSecreta = e.target.checked; };
+  form.onsubmit = ev => { ev.preventDefault(); rolarLivre(inp.value); };
+  w.querySelectorAll('[data-rolrap]').forEach(b => b.onclick = () => rolarLivre('1' + b.dataset.rolrap, true));
+}
+/* rolagem livre digitada na janela (1d6, 3d5+2, 2d8+d4−1...) */
+async function rolarLivre(expr, rapido) {
+  const txt = String(expr || '').trim().replace(/\s+/g, '').replace(/^(\d*)[dD]/, (m, n) => (n || '1') + 'd');
+  const erro = $('#rolErro');
+  if (!txt) { if (erro) { erro.textContent = 'Digite um dado, como 1d6 ou 3d5+2.'; erro.hidden = false; } return; }
+  if (!/[dD]/.test(txt)) { if (erro) { erro.textContent = 'Inclua pelo menos um dado, como 1d6.'; erro.hidden = false; } return; }
+  let r;
+  try { r = Dado.expressao(txt, {}, { explodir: S.rolExplode !== false }); }
+  catch (e) { if (erro) { erro.textContent = e.message.replace('For+d8', '1d8+2'); erro.hidden = false; } return; }
+  const meu = S.gm ? 'Mestre' : (S.fichas.find(f => f.dono === S.user.uname)?.nome || nomeDe(S.user.uname));
+  const entrada = { tipo: 'expr', ts: Date.now(), autor: S.user.uname, personagem: meu, fichaId: null, titulo: 'Rolagem livre: ' + txt, partes: r.partes, final: r.total, resumo: String(r.total), nivel: 'dano', nota: S.rolExplode === false ? 'sem explosão' : '', secreto: !!(S.gm && S.rolSecreta) };
+  await registrarRolagem(entrada);
+  mostrarResultado(entrada, null);
+  if (!rapido) { S.rolExpr = ''; const inp = $('#rolExpr'); if (inp) { inp.value = ''; inp.focus(); } }
 }
 A.rolMin = () => { S.rolW.min = true; S.naoLidas = 0; lsSet('wc.rolW', S.rolW); renderRolagensWidget(); };
 A.rolMax = () => { S.rolW.min = false; S.naoLidas = 0; lsSet('wc.rolW', S.rolW); renderRolagensWidget(); };
@@ -6243,7 +6300,10 @@ const GAL_CORES = ['#a3222c', '#2f5d8a', '#9a6a12', '#2f6b4f', '#5b3f8c', '#8a3d
 const galVer = p => S.gm || p.dono === S.user.uname || !!p.visivel;
 const galEditar = p => S.gm || p.dono === S.user.uname || (!!p.colaborativa && galVer(p));
 const galDono = p => S.gm || p.dono === S.user.uname;
-const galImgs = pid => S.imagens.filter(i => i.pasta === pid).sort((a, b) => (a.criadoEm || 0) - (b.criadoEm || 0));
+/* imagem oculta: só quem criou a pasta enxerga, até ser mostrada à mesa ou revelada */
+const galCriador = p => !!p && p.dono === S.user.uname;
+const galImgVisivel = i => { if (!i.oculta) return true; const p = S.pastas.find(x => x.id === i.pasta); return galCriador(p); };
+const galImgs = pid => S.imagens.filter(i => i.pasta === pid && galImgVisivel(i)).sort((a, b) => (a.criadoEm || 0) - (b.criadoEm || 0));
 const plural = n => `${n} ${n === 1 ? 'imagem' : 'imagens'}`;
 
 function viewGaleria() {
@@ -6252,10 +6312,10 @@ function viewGaleria() {
   S.gal.pasta = null;
   const vis = S.pastas.filter(galVer).sort((a, b) => (a.nome || '').localeCompare(b.nome || ''));
   const card = p => {
-    const imgs = galImgs(p.id); const prev = imgs.slice(0, 3);
+    const imgs = galImgs(p.id); const prev = imgs.filter(i => !i.oculta).slice(0, 3);
     return `<button class="pasta" data-a="galAbrir" data-id="${p.id}">
       <span class="pasta-capa n${prev.length}">${prev.length ? prev.map(i => `<img src="${esc(Img.src(i.ref))}" alt="" loading="lazy">`).join('') : `<span class="pasta-vz">${ICO.img}</span>`}</span>
-      <span class="pasta-info"><b>${esc(p.nome || 'Sem nome')}</b><small>${plural(imgs.length)} · ${p.dono === S.user.uname ? 'sua' : esc(nomeDe(p.dono))}</small>
+      <span class="pasta-info"><b>${esc(p.nome || 'Sem nome')}</b><small>${plural(imgs.length)}${galCriador(p) && imgs.some(i => i.oculta) ? ` (${imgs.filter(i => i.oculta).length} oculta${imgs.filter(i => i.oculta).length > 1 ? 's' : ''})` : ''} · ${p.dono === S.user.uname ? 'sua' : esc(nomeDe(p.dono))}</small>
       <span class="pasta-selos"><span class="chip mini">${p.visivel ? 'visível' : 'privada'}</span>${p.colaborativa ? '<span class="chip mini">colaborativa</span>' : ''}</span></span></button>`;
   };
   const doM = vis.filter(p => p.doMestre), doJ = vis.filter(p => !p.doMestre);
@@ -6279,17 +6339,20 @@ function viewPasta(p) {
     ${dono ? `<div class="gal-opcoes"><div class="seg" role="group" aria-label="Visibilidade"><button class="seg-b ${!p.visivel ? 'on' : ''}" data-a="galVis" data-v="0">Privada</button><button class="seg-b ${p.visivel ? 'on' : ''}" data-a="galVis" data-v="1">Visível para a mesa</button></div>
       <button class="toggle ${p.colaborativa ? 'on' : ''}" data-a="galColab" aria-pressed="${!!p.colaborativa}" title="Quem vê a pasta também pode adicionar imagens">Colaborativa</button><span class="flex1"></span>
       <button class="btn sm fant perigo-txt" data-a="galDelPasta">${ICO.lixo} Excluir pasta</button></div>` : ''}
-    ${ed ? `<label class="gal-drop" id="galDrop"><span class="gal-drop-ico">${ICO.img}</span><span><b>Adicionar imagens</b><small>Clique para escolher ou arraste arquivos para cá.</small></span><span id="galStatus" class="mono"></span><input type="file" id="galUp" accept="image/*" multiple hidden></label>` : ''}
+    ${ed ? `<label class="gal-drop" id="galDrop"><span class="gal-drop-ico">${ICO.img}</span><span><b>Adicionar imagens</b><small>Clique para escolher ou arraste arquivos para cá.</small></span><span id="galStatus" class="mono"></span><input type="file" id="galUp" accept="image/*" multiple hidden></label>
+      ${galCriador(p) ? `<label class="chk gal-oculta-op"><input type="checkbox" data-c="galNovasOcultas" ${S.gal.novasOcultas ? 'checked' : ''}> Novas imagens entram <b>ocultas</b> (só você vê até mostrar à mesa)</label>` : ''}` : ''}
     ${tags.length || ed ? `<div class="gal-tags"><span class="lbl">Tags</span>${tags.map(t => `<button class="gtag ${filtro.includes(t.id) ? 'on' : ''}" style="--tc:${t.cor}" data-a="galFiltro" data-t="${t.id}"><i></i>${esc(t.nome)}<span>${cont[t.id] || 0}</span></button>${ed ? `<button class="gtag-x" data-a="galTagDel" data-t="${t.id}" aria-label="Excluir tag ${esc(t.nome)}">${ICO.x}</button>` : ''}`).join('')}
       ${tags.length ? `<button class="gtag ${filtro.includes('__sem') ? 'on' : ''}" style="--tc:#8a7fb0" data-a="galFiltro" data-t="__sem"><i></i>Sem tag</button>` : ''}
       ${filtro.length ? '<button class="linkbtn" data-a="galFiltroLimpar">limpar filtro</button>' : ''}<span class="flex1"></span>
       ${ed ? `<form data-f="galTagNova" class="gtag-nova"><input class="inp" id="galTagNova" maxlength="24" placeholder="Nova tag" aria-label="Nova tag"><button class="btn sm sec">${ICO.mais}</button></form>` : ''}</div>` : ''}
-    <div class="gal-grade">${vis.map(i => `<figure class="gal-item">
+    <div class="gal-grade">${vis.map(i => `<figure class="gal-item ${i.oculta ? 'oculta' : ''}">
+      ${i.oculta ? '<span class="gal-oculta-selo" title="Só você vê esta imagem">🫥 Oculta</span>' : ''}
       <button class="gal-thumb" data-a="galVer" data-id="${i.id}" aria-label="Ampliar ${esc(i.legenda || 'imagem')}"><img src="${esc(Img.src(i.ref))}" alt="${esc(i.legenda || '')}" loading="lazy"></button>
       ${tagsDe(i).length ? `<div class="gal-item-tags">${tagsDe(i).map(t => `<span style="--tc:${porId[t].cor}">${esc(porId[t].nome)}</span>`).join('')}</div>` : ''}
       <figcaption>${ed ? `<input class="inp leg" id="leg_${i.id}" data-c="galLegenda" data-id="${i.id}" value="${esc(i.legenda || '')}" placeholder="Legenda" aria-label="Legenda">` : esc(i.legenda || '')}</figcaption>
       <div class="gal-bts">
-        <button class="btn olho sm" data-a="galMesa" data-id="${i.id}" title="Mostrar à mesa" aria-label="Mostrar à mesa">${ICO.olho}</button>
+        <button class="btn olho sm" data-a="galMesa" data-id="${i.id}" title="${i.oculta ? 'Mostrar à mesa (revela a imagem para todos)' : 'Mostrar à mesa'}" aria-label="Mostrar à mesa">${ICO.olho}</button>
+        ${galCriador(p) ? `<button class="btn sm fant gal-oc-bt" data-a="galOcultar" data-id="${i.id}" title="${i.oculta ? 'Revelar para quem vê a pasta, sem mostrar à mesa' : 'Ocultar: só você vê'}">${i.oculta ? 'Revelar' : 'Ocultar'}</button>` : ''}
         ${ed && tags.length ? `<button class="btn ico sm fant" data-a="galTagImg" data-id="${i.id}" title="Tags" aria-label="Tags da imagem">#</button>` : ''}
         ${dono || i.dono === S.user.uname ? `<button class="btn ico sm fant perigo-txt" data-a="galDelImg" data-id="${i.id}" title="Remover" aria-label="Remover imagem">${ICO.lixo}</button>` : ''}
       </div></figure>`).join('') || `<p class="vazio">${imgs.length ? 'Nenhuma imagem com essas tags.' : 'Pasta vazia.' + (ed ? ' Use a área acima para adicionar.' : '')}</p>`}</div>`;
@@ -6306,7 +6369,7 @@ async function galEnviar(files) {
   const st = $('#galStatus'); let n = 0;
   for (const f of files.filter(x => /^image\//.test(x.type))) {
     if (st) st.textContent = `Enviando ${n + 1}/${files.length}…`;
-    try { const ref = await Img.put(f, 1800); await D.set(cpath('imagens/' + uid('gi')), { pasta: S.gal.pasta, ref, legenda: f.name.replace(/\.[^.]+$/, '').slice(0, 60), tags: [], dono: S.user.uname, criadoEm: Date.now() + n }); n++; }
+    try { const ref = await Img.put(f, 1800); const oc = !!(S.gal.novasOcultas && galCriador(pastaAtual())); await D.set(cpath('imagens/' + uid('gi')), { pasta: S.gal.pasta, ref, legenda: f.name.replace(/\.[^.]+$/, '').slice(0, 60), tags: [], dono: S.user.uname, criadoEm: Date.now() + n, oculta: oc }); n++; }
     catch (e) { toast(esc(e.message), 'err'); }
   }
   if (st) st.textContent = '';
@@ -6347,21 +6410,33 @@ A.galTagImg = el => {
 };
 CH.galLegenda = el => D.update(cpath('imagens/' + el.dataset.id), { legenda: el.value.slice(0, 80) });
 A.galVer = el => { const i = S.imagens.find(x => x.id === el.dataset.id); if (i) abrirImagemGrande(i.ref, i.legenda); };
-A.galMesa = async el => { const i = S.imagens.find(x => x.id === el.dataset.id); if (!i) return; await publicarNaMesa({ tipo: 'imagem', ref: i.ref, titulo: i.legenda || '' }); toast('Imagem mostrada à mesa.'); };
+A.galMesa = async el => {
+  const i = S.imagens.find(x => x.id === el.dataset.id); if (!i) return;
+  if (i.oculta) await D.update(cpath('imagens/' + i.id), { oculta: false });
+  await publicarNaMesa({ tipo: 'imagem', ref: i.ref, titulo: i.legenda || '' });
+  toast(i.oculta ? 'Imagem revelada e mostrada à mesa.' : 'Imagem mostrada à mesa.');
+};
+A.galOcultar = async el => {
+  const i = S.imagens.find(x => x.id === el.dataset.id); if (!i) return;
+  const p = S.pastas.find(x => x.id === i.pasta); if (!galCriador(p)) { toast('Só quem criou a pasta pode ocultar imagens.'); return; }
+  await D.update(cpath('imagens/' + i.id), { oculta: !i.oculta });
+  toast(i.oculta ? 'Imagem revelada.' : 'Imagem oculta: só você vê.');
+};
+CH.galNovasOcultas = el => { S.gal.novasOcultas = el.checked; };
 A.galDelImg = async el => { const i = S.imagens.find(x => x.id === el.dataset.id); if (!i || !await confirmar('Remover esta imagem da galeria?', 'Remover')) return; await Img.apagar(i.ref); await D.del(cpath('imagens/' + i.id)); };
 
 /* apresentação com várias imagens */
 A.galApresentar = () => {
   const pastas = S.pastas.filter(galVer); const ids = new Set(pastas.map(p => p.id));
-  const imgs = S.imagens.filter(i => ids.has(i.pasta)); const sel = [];
+  const imgs = S.imagens.filter(i => ids.has(i.pasta) && galImgVisivel(i)); const sel = [];
   if (!imgs.length) { toast('Nenhuma imagem para apresentar ainda.'); return; }
   const des = () => {
-    $('#apGrade').innerHTML = imgs.map(i => { const n = sel.indexOf(i.id); return `<button class="ap-it ${n >= 0 ? 'on' : ''}" data-ai="${i.id}" aria-pressed="${n >= 0}"><img src="${esc(Img.src(i.ref))}" alt="">${n >= 0 ? `<b class="ap-n">${n + 1}</b>` : ''}<small>${esc(i.legenda || '')}</small></button>`; }).join('');
+    $('#apGrade').innerHTML = imgs.map(i => { const n = sel.indexOf(i.id); return `<button class="ap-it ${n >= 0 ? 'on' : ''}" data-ai="${i.id}" aria-pressed="${n >= 0}"><img src="${esc(Img.src(i.ref))}" alt="">${n >= 0 ? `<b class="ap-n">${n + 1}</b>` : ''}${i.oculta ? '<span class="gal-oculta-selo">🫥</span>' : ''}<small>${esc(i.legenda || '')}</small></button>`; }).join('');
     $('#apOk').disabled = !sel.length; $('#apOk').textContent = sel.length ? `Apresentar (${sel.length})` : 'Apresentar';
   };
   abrirModal(`<p class="dica">Escolha as imagens na ordem em que quer mostrar. A mesa recebe um convite no canto da tela.</p><div class="ap-grade" id="apGrade"></div><div class="modal-acoes"><button class="btn fant" data-a="fecharModal">Cancelar</button><button class="btn pri" id="apOk" disabled>Apresentar</button></div>`, { titulo: 'Apresentar à mesa', cls: 'largo' });
   $('#apGrade').onclick = e => { const b = e.target.closest('[data-ai]'); if (!b) return; const k = b.dataset.ai; const i = sel.indexOf(k); if (i >= 0) sel.splice(i, 1); else if (sel.length < 30) sel.push(k); des(); };
-  $('#apOk').onclick = async () => { const lista = sel.map(k => imgs.find(i => i.id === k)).map(i => ({ ref: i.ref, legenda: i.legenda || '' })); await publicarNaMesa({ tipo: 'apresentacao', imagens: lista }); fecharModal(); toast('Apresentação enviada à mesa.'); };
+  $('#apOk').onclick = async () => { const esc_ = sel.map(k => imgs.find(i => i.id === k)); await Promise.all(esc_.filter(i => i.oculta).map(i => D.update(cpath('imagens/' + i.id), { oculta: false }))); const lista = esc_.map(i => ({ ref: i.ref, legenda: i.legenda || '' })); await publicarNaMesa({ tipo: 'apresentacao', imagens: lista }); fecharModal(); toast('Apresentação enviada à mesa.'); };
   des();
 };
 

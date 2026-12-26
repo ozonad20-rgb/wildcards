@@ -1334,6 +1334,14 @@ body.escudo-on { overflow: hidden; }
   #rolw { left: 10px; }
   #toasts { top: auto; bottom: 84px; right: 8px; left: 72px; width: auto; }
 }
+
+/* ---------- distritos (Jogos Vorazes) ---------- */
+.dist-ops { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 6px; }
+.dist-op { display: grid; grid-template-columns: auto 1fr; gap: 2px 8px; padding: 8px 10px; border: 1px solid var(--linha); border-radius: 8px; background: #fff; cursor: pointer; }
+.dist-op input { grid-row: span 2; align-self: start; margin-top: 3px; }
+.dist-op small { color: var(--tinta2); line-height: 1.35; }
+.dist-op.on, .dist-op:has(input:checked) { border-color: var(--tinta); box-shadow: 0 0 0 2px var(--tinta) inset; }
+.ri-grupo { margin-bottom: 14px; } .ri-cab { display: flex; align-items: center; gap: 8px; }
 </style>
 </head>
 <body data-view="carregando">
@@ -1421,7 +1429,11 @@ const CAT_VANT = {
   social: { nome: 'Social', cor: '#8a3d5c' },
   sobrenatural: { nome: 'Estranha', cor: '#3c4f78' },
   lendaria: { nome: 'Lendária', cor: '#8a5a1e' },
+  distrito: { nome: 'Distrital', cor: '#6b5a2e' },
 };
+/* fontes dos catálogos de vantagens e complicações: x[4] (vantagem) ou x[3] (complicação) */
+const FONTES_CAT = { livro: 'Livro básico', jv: 'Jogos Vorazes' };
+const DISTRITOS_JV = {"1": "Luxo", "2": "Pedreiras e Pacificadores", "3": "Tecnologia", "4": "Pesca", "5": "Energia", "6": "Transporte", "7": "Madeira", "8": "Têxteis", "9": "Grãos", "10": "Pecuária", "11": "Agricultura", "12": "Carvão"};
 
 /* [nome, categoria, requisitos, resumo] — nomes da Edição Aventura em português */
 const VANTAGENS = [
@@ -1567,6 +1579,73 @@ const VANTAGENS = [
   ['Especialista', 'lendaria', 'Lendário, Profissional na Característica', 'A Característica e seu limite sobem mais um tipo.'],
   ['Mestre', 'lendaria', 'Carta Selvagem, Lendário, Especialista na Característica', 'O Dado Selvagem vira d10 na Característica escolhida.'],
   ['Seguidores', 'lendaria', 'Carta Selvagem, Lendário', 'Cinco seguidores leais.'],
+  /* ---- Jogos Vorazes em Savage Worlds (material do jogador) · [nome, cat, req, efeito, 'jv', distrito?] ---- */
+  ["Carreirista", "antecedente", "Novato, Distrito 1 ou 2 ou 4", "Treinou ilegalmente para os Jogos. Ganha 1 treino extra no Centro de Treinamento (3 no total).", "jv"],
+  ["Filho de Vitorioso", "antecedente", "Novato", "Cresceu na Vila dos Vitoriosos. Ganha 1 treino extra com o mentor (3 no total) e uma rerrolagem gratuita em Conhecimento Geral sobre os Jogos e a Capital.", "jv"],
+  ["Voluntário", "antecedente", "Novato", "Ofereceu-se no lugar de alguém na Colheita: +2 em Espírito contra Medo e Intimidar, e começa com +1 Crédito de Apoio.", "jv"],
+  ["Queridinho da Capital", "antecedente", "Novato, Espírito d6", "A Capital já gosta de você antes da Colheita: começa com +2 Créditos de Apoio.", "jv"],
+  ["Sobrevivente da Fome", "antecedente", "Novato, Vigor d6", "Cresceu comendo pouco. Precisa de metade da comida e tem +2 em Vigor contra Fome.", "jv"],
+  ["Treino de Academia", "combate", "Novato, Carreirista, Lutar d6", "Escolha duas armas da academia: +1 para acertar e +1 em Aparar com elas.", "jv"],
+  ["Largada Rápida", "combate", "Novato, Agilidade d6", "No gongo e em qualquer rodada de surpresa, saca duas Cartas de Ação e escolhe. +2 em Atletismo para correr até a cornucópia ou para longe dela.", "jv"],
+  ["Atirar e Sumir", "combate", "Novato, Atirar d6, Furtividade d6", "Depois de atacar a distância de um esconderijo, faz Furtividade −2 como ação livre para continuar escondido.", "jv"],
+  ["Arma à Mão", "combate", "Novato, Agilidade d6", "Ignora o −2 de armas improvisadas e de itens ruins usados como arma; as armas que você mesmo fez não quebram numa Falha Crítica.", "jv"],
+  ["Lâmina Envenenada", "combate", "Novato, Curar d6", "Aplica veneno numa arma como ação livre. Quem resiste ao seu veneno sofre −1 no teste de Vigor.", "jv"],
+  ["Formar Aliança", "lideranca", "Novato, Persuadir d6", "Com Persuadir −2, recruta um tributo Extra como aliado. Ele obedece até ser traído ou até restarem poucos tributos (o mestre decide).", "jv"],
+  ["Vigília", "lideranca", "Novato, Astúcia d6", "Ao organizar turnos de guarda, ninguém do grupo é pego Surpreso no acampamento e quem vigia tem +2 em Perceber.", "jv"],
+  ["Símbolo da Resistência", "lideranca", "Novato, Espírito d8", "Aliados no Raio de Comando, inclusive Cartas Selvagens, têm +1 em testes de Medo e para se recuperar de Abalado.", "jv"],
+  ["Racionamento", "lideranca", "Novato, Astúcia d6", "Com você dividindo os suprimentos, a comida e a água do grupo duram o dobro.", "jv"],
+  ["Plano de Fuga", "lideranca", "Novato, Comando, Astúcia d8", "Uma vez por combate, todos os aliados no Raio de Comando podem se retirar sem conceder ataques livres.", "jv"],
+  ["Caçador Clandestino", "profissional", "Novato, Atirar d6, Furtividade d6, Sobrevivência d6", "+2 em Sobrevivência para caçar e +1 em Atirar contra animais e bestantes.", "jv"],
+  ["Herbalista", "profissional", "Novato, Curar d6, Sobrevivência d6", "Identifica plantas e venenos naturais sem teste. +2 nas receitas de Curar; com ervas da área, Curar sem kit não sofre −1.", "jv"],
+  ["Gênio do Distrito 3", "profissional", "Novato, Consertar d6, Astúcia d8", "Monta armadilhas elétricas e explosivas com fio de cobre e sucata: +2 no crafting de armadilhas, que causam +d6 de dano.", "jv"],
+  ["Mãos Habilidosas", "profissional", "Novato, Astúcia d6", "Rerrolagem gratuita em crafting. Receitas Complexas contam como Padrão.", "jv"],
+  ["Armadilheiro", "profissional", "Novato, Mãos Habilidosas, Sobrevivência d6", "Suas armadilhas impõem −2 extra para serem notadas, e você arma uma em metade do tempo.", "jv"],
+  ["Entrevista Inesquecível", "social", "Novato, Performance d6", "Rerrolagem gratuita no teste da entrevista; com sucesso, ganha +1 Crédito de Apoio extra.", "jv"],
+  ["Romance de Fachada", "social", "Novato, Persuadir d6, outro tributo com esta vantagem", "O casal pode ceder Benes um ao outro. Uma vez por sessão, um gesto entre os dois diante das câmeras rende +1 Crédito de Apoio para cada um (conta no limite de +2 por sessão).", "jv"],
+  ["Ler Pessoas", "social", "Novato, Astúcia d8", "+2 em Perceber para notar mentiras e intenções de outros tributos; rerrolagem gratuita para resistir a Provocar.", "jv"],
+  ["Subestimado", "social", "Novato, Performance d6", "Uma vez por combate, finge fraqueza: Desafio de Performance contra a Astúcia do inimigo; sucesso o deixa Vulnerável a você.", "jv"],
+  ["Apelo à Humanidade", "social", "Novato, Persuadir d8", "Uma vez por sessão, Persuadir −2 contra um tributo que vai te atacar: sucesso faz ele desistir nesta cena.", "jv"],
+  ["Sorte a Seu Favor", "sobrenatural", "Novato", "Uma vez por sessão, ao sortear o item bom de uma mochila ou um evento que te afete, rola duas vezes e escolhe.", "jv"],
+  ["Faro para Armadilhas", "sobrenatural", "Novato", "+2 em Perceber contra armadilhas, bestantes e eventos dos Idealizadores.", "jv"],
+  ["Sangue Resistente", "sobrenatural", "Novato, Vigor d8", "+2 em Vigor contra veneno e doença; veneno Moderado não te deixa Distraído.", "jv"],
+  ["Canto dos Tordos", "sobrenatural", "Novato, Performance d6", "Ensina aos tordos uma melodia de quatro notas que eles repetem pela área: passa um aviso combinado a aliados na mesma área ou distrai inimigos (Desafio de Performance).", "jv"],
+  ["Instinto de Presa", "sobrenatural", "Novato, Agilidade d6", "Uma vez por sessão, quando seria pego Surpreso, age normalmente.", "jv"],
+  ["Joia do Distrito", "distrito", "Novato, Distrito 1", "Rerrolagem gratuita em Performance e Persuadir diante das câmeras: entrevista, avaliação e a ação Fazer uma cena.", "jv", 1],
+  ["Olho de Joalheiro", "distrito", "Novato, Distrito 1", "+2 em Perceber para notar detalhes, objetos escondidos e armadilhas mecânicas. Ao tocar num item, sabe se é bom ou ruim e do que ele precisa para virar útil.", "jv", 1],
+  ["Postura de Vencedor", "distrito", "Novato, Distrito 1", "+1 em Intimidar e Persuadir contra tributos. Uma vez por sessão, um Extra hostil hesita e age por último na rodada.", "jv", 1],
+  ["Mão de Pedreira", "distrito", "Novato, Distrito 2", "+1 de dano com armas de impacto (maça, clava, bastão) e pedras arremessadas. Para Força Mínima, a Força conta como um dado maior.", "jv", 2],
+  ["Disciplina de Pacificador", "distrito", "Novato, Distrito 2", "+2 em Espírito para se recuperar de Abalado e para resistir a Intimidar e Provocar.", "jv", 2],
+  ["Formação", "distrito", "Novato, Distrito 2", "Lutando adjacente a um aliado, os dois ganham +1 em Aparar.", "jv", 2],
+  ["Engenhoca", "distrito", "Novato, Distrito 3", "+2 em Consertar e Eletrônica. Não sofre o −2 por falta de ferramentas no crafting.", "jv", 3],
+  ["Sabotador", "distrito", "Novato, Distrito 3", "+2 para achar e desarmar minas, câmeras e armadilhas dos Idealizadores. Sempre sabe quando um drone ou câmera está por perto.", "jv", 3],
+  ["Mente Analítica", "distrito", "Novato, Distrito 3", "Uma vez por sessão, estuda uma área por 1 turno e o mestre revela o próximo evento dela.", "jv", 3],
+  ["Nascido na Água", "distrito", "Novato, Distrito 4", "Nada com Movimentação total e prende o fôlego pelo dobro do tempo. +2 em Atletismo para nadar; cair em água gelada não dá Fadiga automática.", "jv", 4],
+  ["Mestre dos Nós", "distrito", "Novato, Distrito 4", "+1 em ataques com rede e tridente. Receitas com corda, rede ou laço contam como Simples, e suas armadilhas de laço dão −2 extra para notar.", "jv", 4],
+  ["Paciência de Pescador", "distrito", "Novato, Distrito 4", "+2 em Sobrevivência para conseguir comida em qualquer água. Esperando escondido por 1 turno, age primeiro na emboscada que preparou.", "jv", 4],
+  ["Pele de Usina", "distrito", "Novato, Distrito 5", "+4 em Vigor contra choques elétricos e +2 contra calor e queimaduras.", "jv", 5],
+  ["Leitor de Sistemas", "distrito", "Novato, Distrito 5", "+2 em Perceber para notar fenômenos artificiais: campos de força, limites da arena, eventos prestes a começar.", "jv", 5],
+  ["Turno Dobrado", "distrito", "Novato, Distrito 5", "Precisa de só 1 turno de descanso por dia, sem penalidade.", "jv", 5],
+  ["Rotas", "distrito", "Novato, Distrito 6", "O grupo guiado por ele nunca se perde à noite, e com pressa ninguém testa Vigor.", "jv", 6],
+  ["Farmacologia de Rua", "distrito", "Novato, Distrito 6", "Identifica qualquer remédio, droga ou veneno sem teste. Remédios que ele aplica rendem mais: Analgésicos duram o dobro e o Antídoto dá +2 extra.", "jv", 6],
+  ["Carga Pesada", "distrito", "Novato, Distrito 6", "Para carga, a Força conta como um dado maior. Carregar outra pessoa não reduz sua Movimentação.", "jv", 6],
+  ["Lenhador", "distrito", "Novato, Distrito 7", "+1 de dano com machados. Acha lenha sem teste, e abrigos de madeira contam como receita Simples.", "jv", 7],
+  ["Senso de Floresta", "distrito", "Novato, Distrito 7", "Nunca se perde em terreno com árvores e tem +2 em Furtividade nele.", "jv", 7],
+  ["Arremesso Certeiro", "distrito", "Novato, Distrito 7", "Dobra a distância curta das armas de arremesso (machados, facas, lanças).", "jv", 7],
+  ["Costureira", "distrito", "Novato, Distrito 8", "+2 em receitas com pano, lona e gaze. Em 1 hora, faz um agasalho improvisado (+1 em Vigor contra Frio) com lona ou pano.", "jv", 8],
+  ["Ouvido de Fábrica", "distrito", "Novato, Distrito 8", "+2 em Perceber baseado em som. Barulho nunca o pega Surpreso.", "jv", 8],
+  ["Camuflagem", "distrito", "Novato, Distrito 8", "Com pano, lama ou tinta, prepara uma camuflagem em 1 turno: +2 em Furtividade num tipo de terreno por 1 dia.", "jv", 8],
+  ["Mãos no Campo", "distrito", "Novato, Distrito 9", "Coletar na vegetação não sofre o −2 e rende o dobro de comida.", "jv", 9],
+  ["Lombo Forte", "distrito", "Novato, Distrito 9", "+2 em Vigor contra Fadiga de marcha forçada, Fome e falta de Sono.", "jv", 9],
+  ["Ceifador", "distrito", "Novato, Distrito 9", "Com foice, ataca todos os adjacentes com −2 numa só ação, como uma Varredura.", "jv", 9],
+  ["Mão com Animais", "distrito", "Novato, Distrito 10", "+2 em Persuadir e Sobrevivência com animais. Pode usar Intimidar para fazer um bestante animal recuar.", "jv", 10],
+  ["Açougueiro", "distrito", "Novato, Distrito 10", "Caça rende o dobro de comida. +1 de dano contra animais e bestantes.", "jv", 10],
+  ["Laçador", "distrito", "Novato, Distrito 10", "Arremessa corda ou laço com Atletismo (3/6/12): um acerto deixa o alvo Enredado, como uma rede.", "jv", 10],
+  ["Comida da Terra", "distrito", "Novato, Distrito 11", "+2 em Sobrevivência para achar comida em qualquer área com vegetação. Unguento de ervas conta como receita Simples.", "jv", 11],
+  ["Escalador de Pomar", "distrito", "Novato, Distrito 11", "+2 em Atletismo para escalar. Pode se mover de árvore em árvore sem tocar o chão e dormir no alto (abrigo escondido, +2 em Furtividade).", "jv", 11],
+  ["Mãos Ágeis", "distrito", "Novato, Distrito 11", "+2 em Ladinagem para tirar coisas de mochilas e acampamentos sem ser notado.", "jv", 11],
+  ["Olhos da Mina", "distrito", "Novato, Distrito 12", "Ignora as penalidades de Penumbra e Escuridão (não de Breu).", "jv", 12],
+  ["Ar Ruim", "distrito", "Novato, Distrito 12", "+2 em Vigor contra gás, fumaça e sufocamento.", "jv", 12],
+  ["Instinto de Mineiro", "distrito", "Novato, Distrito 12", "+2 em Perceber contra perigos do terreno (desabamento, gelo fino, avalanche). Age antes dos outros quando um evento desses começa.", "jv", 12]
 ];
 /* nomes usados em versões anteriores do app → nome do livro */
 const NOMES_ANTIGOS = {
@@ -1645,6 +1724,22 @@ const COMPLICACOES = [
   ['Vingativo', 'menor/maior', 'Busca vingança; como Maior, chega a causar dano físico para obtê-la.'],
   ['Visão Ruim', 'menor/maior', '−1 (Menor) ou −2 (Maior) em testes que dependem da visão; óculos anulam.'],
   ['Voto', 'menor/maior', 'Devotou-se a uma causa.'],
+  /* ---- Jogos Vorazes em Savage Worlds ---- */
+  ["Alguém Esperando em Casa", "menor/maior", "Um familiar depende de você e a Capital sabe disso. Menor: −2 em testes de Medo e Espírito quando ele é ameaçado ou citado. Maior: a Capital usa essa pessoa para pressionar você pelo menos uma vez por campanha.", "jv"],
+  ["Criado na Costura", "menor", "Fome a vida inteira: −2 em Vigor contra Fome e Sede.", "jv"],
+  ["Marcado pela Capital", "maior", "Os Idealizadores te odeiam. Uma vez por sessão, o mestre pode mandar um evento da arena direto para a sua área.", "jv"],
+  ["Sem Patrocinadores", "menor", "Ninguém aposta em você: entra na arena com metade dos Créditos de Apoio (arredonde para baixo) e não ganha créditos dentro da arena.", "jv"],
+  ["Pesadelos da Colheita", "menor/maior", "Ao ver um tributo morrer, testa Espírito ou fica Abalado. Maior: o teste é −2, e você não recupera Fadiga de sono em noites com morte.", "jv"],
+  ["Exibicionista", "menor", "Diante das câmeras, sempre escolhe o jeito mais espetacular, mesmo quando há um jeito seguro.", "jv"],
+  ["Rebelde Declarado", "maior", "Não consegue ficar calado diante da Capital: desafia Pacificadores e Idealizadores mesmo quando isso traz retaliação.", "jv"],
+  ["Coração Mole", "menor/maior", "Há um tributo que você não quer ferir. Menor: −2 para atacá-lo. Maior: arrisca a própria vida para protegê-lo.", "jv"],
+  ["Pulmão de Mineiro", "menor", "−2 em Atletismo para esforço longo (correr, escalar) e −2 em Vigor contra fumaça e gás.", "jv"],
+  ["Nunca Segurou uma Arma", "menor", "−2 em Lutar e Atirar com armas que não treinou no Centro de Treinamento.", "jv"],
+  ["Distrito Rival", "menor", "Os tributos de um distrito escolhido pelo mestre te tratam como alvo prioritário.", "jv"],
+  ["Estômago Grande", "menor", "Precisa do dobro de comida para evitar a Fome.", "jv"],
+  ["Sono Pesado", "menor", "−4 em Perceber para acordar; acorda Abalado se for atacado dormindo.", "jv"],
+  ["Nunca Viu Neve", "menor", "−2 em Vigor contra Frio e −1 em Atletismo no gelo e na neve.", "jv"],
+  ["Fama de Traidor", "menor/maior", "Todos sabem que você já traiu um aliado: −2 em Persuadir com tributos. Maior: aliados de Formar Aliança te abandonam ao primeiro sinal de perigo.", "jv"]
 ];
 
 /* [nome, PP, alcance, duração, resumo, estágio] — Alcance "As" = Astúcia em quadros */
@@ -2031,6 +2126,7 @@ function novoBaralho() {
 const HAB_RACIAIS = {
   // positivas
   acao_adicional: { nome: 'Ação Adicional', max: 1, ops: [{ v: 3 }], desc: 'Ignora 2 pontos de penalidade por Ações Múltiplas a cada turno.' },
+  vant_distrito: { nome: 'Vantagem do Distrito', max: 1, alvo: 'texto', ops: [{ v: 2 }], desc: 'Jogos Vorazes: começa com uma das três vantagens do distrito (número no detalhe) à escolha, no lugar da vantagem grátis do humano.' },
   adaptavel: { nome: 'Adaptável', max: 1, ops: [{ v: 2 }], desc: 'Começa com uma Vantagem de Novato à escolha (cumprindo requisitos).' },
   alcance: { nome: 'Alcance', max: 3, ops: [{ v: 1 }], desc: 'Membros alongados: Alcance +1 por compra.' },
   andar_paredes: { nome: 'Andar pelas Paredes', max: 1, ops: [{ v: 1 }], desc: 'Anda em paredes normalmente e em tetos com metade da Movimentação.' },
@@ -2079,6 +2175,22 @@ const HAB_RACIAIS = {
   volumoso: { nome: 'Volumoso', max: 1, neg: true, ops: [{ v: -2 }], desc: '−2 ao usar equipamento não feito para a raça, sem armaduras ou roupas comuns; tudo custa o dobro.' },
 };
 const H = (k, op = 0, alvo = '', rotulo = '') => ({ k, op, alvo, rotulo });
+/* Jogos Vorazes: os 12 distritos como "raças" (todo tributo é humano) */
+const RACAS_JV = [
+  {"nome": "Distrito 1 · Luxo", "desc": "Tributo do Distrito 1 (Luxo). Humano: troca a vantagem grátis por uma das vantagens do distrito.", "habs": [{"k": "vant_distrito", "op": 0, "alvo": "1", "rotulo": ""}]},
+  {"nome": "Distrito 2 · Pedreiras e Pacificadores", "desc": "Tributo do Distrito 2 (Pedreiras e Pacificadores). Humano: troca a vantagem grátis por uma das vantagens do distrito.", "habs": [{"k": "vant_distrito", "op": 0, "alvo": "2", "rotulo": ""}]},
+  {"nome": "Distrito 3 · Tecnologia", "desc": "Tributo do Distrito 3 (Tecnologia). Humano: troca a vantagem grátis por uma das vantagens do distrito.", "habs": [{"k": "vant_distrito", "op": 0, "alvo": "3", "rotulo": ""}]},
+  {"nome": "Distrito 4 · Pesca", "desc": "Tributo do Distrito 4 (Pesca). Humano: troca a vantagem grátis por uma das vantagens do distrito.", "habs": [{"k": "vant_distrito", "op": 0, "alvo": "4", "rotulo": ""}]},
+  {"nome": "Distrito 5 · Energia", "desc": "Tributo do Distrito 5 (Energia). Humano: troca a vantagem grátis por uma das vantagens do distrito.", "habs": [{"k": "vant_distrito", "op": 0, "alvo": "5", "rotulo": ""}]},
+  {"nome": "Distrito 6 · Transporte", "desc": "Tributo do Distrito 6 (Transporte). Humano: troca a vantagem grátis por uma das vantagens do distrito.", "habs": [{"k": "vant_distrito", "op": 0, "alvo": "6", "rotulo": ""}]},
+  {"nome": "Distrito 7 · Madeira", "desc": "Tributo do Distrito 7 (Madeira). Humano: troca a vantagem grátis por uma das vantagens do distrito.", "habs": [{"k": "vant_distrito", "op": 0, "alvo": "7", "rotulo": ""}]},
+  {"nome": "Distrito 8 · Têxteis", "desc": "Tributo do Distrito 8 (Têxteis). Humano: troca a vantagem grátis por uma das vantagens do distrito.", "habs": [{"k": "vant_distrito", "op": 0, "alvo": "8", "rotulo": ""}]},
+  {"nome": "Distrito 9 · Grãos", "desc": "Tributo do Distrito 9 (Grãos). Humano: troca a vantagem grátis por uma das vantagens do distrito.", "habs": [{"k": "vant_distrito", "op": 0, "alvo": "9", "rotulo": ""}]},
+  {"nome": "Distrito 10 · Pecuária", "desc": "Tributo do Distrito 10 (Pecuária). Humano: troca a vantagem grátis por uma das vantagens do distrito.", "habs": [{"k": "vant_distrito", "op": 0, "alvo": "10", "rotulo": ""}]},
+  {"nome": "Distrito 11 · Agricultura", "desc": "Tributo do Distrito 11 (Agricultura). Humano: troca a vantagem grátis por uma das vantagens do distrito.", "habs": [{"k": "vant_distrito", "op": 0, "alvo": "11", "rotulo": ""}]},
+  {"nome": "Distrito 12 · Carvão", "desc": "Tributo do Distrito 12 (Carvão). Humano: troca a vantagem grátis por uma das vantagens do distrito.", "habs": [{"k": "vant_distrito", "op": 0, "alvo": "12", "rotulo": ""}]}
+];
+const vantsDoDistrito = n => VANTAGENS.filter(v => v[1] === 'distrito' && String(v[5]) === String(n));
 /* raças de exemplo do livro */
 const RACAS_LIVRO = [
   { nome: 'Humano', desc: 'Versáteis e adaptáveis.', habs: [H('adaptavel')] },
@@ -2108,6 +2220,7 @@ function racaEf(r) {
     const d = HAB_RACIAIS[h.k]; if (!d) continue; const op = d.ops[h.op] || d.ops[0];
     switch (h.k) {
       case 'adaptavel': e.vantExtra++; break;
+      case 'vant_distrito': e.distrito = String(h.alvo || '').replace(/\D/g, ''); break;
       case 'aparar': e.aparar++; break;
       case 'aparar_baixo': e.aparar--; break;
       case 'armadura': e.armadura += 2; break;
@@ -3777,7 +3890,7 @@ function viewPersonagens() {
   const f = fichaAtual();
   if (S.fichaAberta && f) return viewFicha(normFicha(f));
   if (S.fichaAberta && !f) S.fichaAberta = null;
-  const minhas = S.fichas.filter(x => x.dono === S.user.uname).sort((a, b) => (a.nome || '').localeCompare(b.nome || ''));
+  const minhas = S.fichas.filter(x => x.dono === S.user.uname).sort((a, b) => (a.nome || '').localeCompare(b.nome || '', 'pt', { numeric: true }));
   return `<div class="pers-topo">
       <div><h2 class="tit-sec">Meus personagens</h2><p class="lead">${minhas.length ? 'Abra uma ficha para rolar, acompanhar ferimentos e evoluir.' : 'Você ainda não tem personagens nesta campanha.'}</p></div>
       <div class="pers-topo-bts"><button class="btn sec" data-a="importarFichas" data-so="pc" title="Importar fichas de um arquivo de texto">Importar de texto</button><button class="btn pri lg" data-a="criarFichaModal">${ICO.mais} Criar ficha</button></div>
@@ -4075,6 +4188,8 @@ function checarReq(f, req) {
   String(req).split(',').map(x => x.trim()).filter(Boolean).forEach(parte => {
     if (POSTO_ORD[parte] != null) { if (POSTO_ORD[posto] < POSTO_ORD[parte]) falta.push(parte); return; }
     if (/^carta selvagem$/i.test(parte)) { if (f.carta === 'extra') falta.push('Carta Selvagem'); return; }
+    const md = parte.match(/^distritos?\s+(.+)$/i);
+    if (md) { const nums = md[1].match(/\d+/g) || []; const meu = f.racaDados ? racaEf(f.racaDados).distrito : ''; if (!meu || !nums.includes(meu)) falta.push(parte); return; }
     const m = parte.match(/^(.+?)\s+d(4|6|8|10|12)$/i);
     if (m) {
       const alts = m[1].split(/\s+ou\s+/i); const alvo = +m[2] + 0;
@@ -4090,20 +4205,22 @@ function checarReq(f, req) {
   return { ok: !falta.length, falta, duvida };
 }
 function abrirCatalogo(chave, aoEscolher, { titulo, filtro, ficha } = {}) {
-  let busca = '', cat = '', soOk = false, pcat = '', deus = '';
+  let busca = '', cat = '', soOk = false, pcat = '', deus = '', fonteF = '', dist = '';
+  const fonteDe = x => chave === 'vantagens' ? (x[4] || 'livro') : chave === 'complicacoes' ? (x[3] || 'livro') : '';
   const ehPod = chave === 'poderes';
   const fonte = chave === 'vantagens' ? VANTAGENS : chave === 'complicacoes' ? COMPLICACOES : PODERES_TODOS;
   const desenhar = () => {
     const q = busca.toLowerCase();
     const textoBusca = x => ehPod ? x[0] + ' ' + x[4] + (x[6] ? ' ' + (deusDe(x[6])?.nome || '') : '') : x[0] + ' ' + (x[3] || x[2] || x[4]);
-    const l = fonte.map((x, i) => [x, i]).filter(([x]) => (!q || textoBusca(x).toLowerCase().includes(q)) && (ehPod || !cat || x[1] === cat) && (!ehPod || ((!pcat || (pcat === 'geral' ? !x[6] : !!x[6])) && (!deus || x[6] === deus))) && (!filtro || filtro(x)) && (!soOk || checarReq(ficha, x[2]).ok));
+    const l = fonte.map((x, i) => [x, i]).filter(([x]) => (!q || textoBusca(x).toLowerCase().includes(q)) && (ehPod || !cat || x[1] === cat) && (!fonteF || fonteDe(x) === fonteF) && (!dist || String(x[5]) === dist) && (!ehPod || ((!pcat || (pcat === 'geral' ? !x[6] : !!x[6])) && (!deus || x[6] === deus))) && (!filtro || filtro(x)) && (!soOk || checarReq(ficha, x[2]).ok));
     if ($('#catDeus')) $('#catDeus').hidden = pcat !== 'semideus';
+    if ($('#catDist')) $('#catDist').hidden = cat !== 'distrito';
     let topo = '';
     if (ehPod && deus) { const d = deusDe(deus); if (d) topo = `<div class="cat-deus"><b>${esc(d.nome)} — ${esc(d.titulo)}</b>${d.extra ? `<small>${esc(d.extra)}</small>` : ''}${d.dom ? `<p><em>Dom de Sangue — ${esc(d.dom[0])}:</em> ${esc(d.dom[1])}</p>` : ''}</div>`; }
     let ultDeus = null;
     $('#catLista').innerHTML = topo + l.map(([x, i]) => {
       if (chave === 'vantagens') { const rq = ficha ? checarReq(ficha, x[2]) : null; return `<button class="cat-it ${rq && !rq.ok ? 'sem-req' : ''}" data-ci="${i}" style="--cc:${CAT_VANT[x[1]].cor}"><b>${esc(x[0])}</b><small class="cat-tag">${CAT_VANT[x[1]].nome} · ${esc(x[2])}</small>${rq ? `<small class="cat-req ${rq.ok ? 'ok' : 'falta'}">${rq.ok ? (rq.duvida.length ? '✓ requisitos (confira: ' + esc(rq.duvida.join(', ')) + ')' : '✓ cumpre os requisitos') : '✕ falta: ' + esc(rq.falta.join(', '))}</small>` : ''}<span>${esc(x[3])}</span></button>`; }
-      if (chave === 'complicacoes') return `<button class="cat-it" data-ci="${i}" style="--cc:#a3222c"><b>${esc(x[0])}</b><small class="cat-tag">${esc(x[1])}</small><span>${esc(x[2])}</span></button>`;
+      if (chave === 'complicacoes') return `<button class="cat-it" data-ci="${i}" style="--cc:#a3222c"><b>${esc(x[0])}</b><small class="cat-tag">${esc(x[1])}${x[3] === 'jv' ? ' · Jogos Vorazes' : ''}</small><span>${esc(x[2])}</span></button>`;
       const dd = x[6] ? deusDe(x[6]) : null;
       let cab = '';
       if (!deus && !q && pcat === 'semideus' && x[6] !== ultDeus) { ultDeus = x[6]; cab = `<h4 class="cat-grupo">${esc(dd ? dd.nome + ' — ' + dd.titulo : '')}</h4>`; }
@@ -4111,13 +4228,17 @@ function abrirCatalogo(chave, aoEscolher, { titulo, filtro, ficha } = {}) {
     }).join('') || (topo + '<p class="vazio">Nada encontrado.</p>');
   };
   abrirModal(`<div class="cat-topo"><input class="inp" id="catBusca" placeholder="Buscar pelo nome ou efeito" autofocus aria-label="Buscar">
-    ${chave === 'vantagens' ? `<select class="inp" id="catCat" aria-label="Categoria"><option value="">Todas as categorias</option>${Object.entries(CAT_VANT).map(([k, c]) => `<option value="${k}">${c.nome}</option>`).join('')}</select>` : ''}
+    ${chave !== 'poderes' ? `<select class="inp" id="catFonte" aria-label="Fonte"><option value="">Todas as fontes</option>${Object.entries(FONTES_CAT).map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select>` : ''}
+    ${chave === 'vantagens' ? `<select class="inp" id="catCat" aria-label="Categoria"><option value="">Todas as categorias</option>${Object.entries(CAT_VANT).map(([k, c]) => `<option value="${k}">${c.nome}</option>`).join('')}</select>
+      <select class="inp" id="catDist" aria-label="Distrito" hidden><option value="">Todos os distritos</option>${Object.entries(DISTRITOS_JV).map(([k, n]) => `<option value="${k}">Distrito ${k} · ${esc(n)}</option>`).join('')}</select>` : ''}
     ${ehPod ? `<select class="inp" id="catPCat" aria-label="Categoria de poder"><option value="">Todas as categorias</option>${Object.entries(CAT_PODER).map(([k, c]) => `<option value="${k}">${c.nome}</option>`).join('')}</select>
       <select class="inp" id="catDeus" aria-label="Deidade" hidden><option value="">Todas as deidades</option>${[...new Set(SEMIDEUSES.map(d => d.grupo))].map(g => `<optgroup label="${esc(g)}">${SEMIDEUSES.filter(d => d.grupo === g).map(d => `<option value="${d.k}">${esc(d.nome)} — ${esc(d.titulo)}</option>`).join('')}</optgroup>`).join('')}</select>` : ''}
     ${chave === 'vantagens' && ficha ? `<label class="chk"><input type="checkbox" id="catOk" ${soOk ? 'checked' : ''}> Só as que ${esc(ficha.nome || 'o personagem')} pode pegar</label>` : ''}</div>
     <div class="cat-lista" id="catLista" data-scroll="cat"></div>`, { titulo: titulo || 'Catálogo', cls: 'largo' });
   $('#catBusca').oninput = e => { busca = e.target.value; desenhar(); };
-  if ($('#catCat')) $('#catCat').onchange = e => { cat = e.target.value; desenhar(); };
+  if ($('#catCat')) $('#catCat').onchange = e => { cat = e.target.value; if (cat !== 'distrito') { dist = ''; $('#catDist').value = ''; } else if (!fonteF) { /* distritais são de Jogos Vorazes */ } desenhar(); };
+  if ($('#catFonte')) $('#catFonte').onchange = e => { fonteF = e.target.value; desenhar(); };
+  if ($('#catDist')) $('#catDist').onchange = e => { dist = e.target.value; desenhar(); };
   if ($('#catOk')) $('#catOk').onchange = e => { soOk = e.target.checked; desenhar(); };
   if ($('#catPCat')) $('#catPCat').onchange = e => { pcat = e.target.value; if (pcat !== 'semideus') { deus = ''; $('#catDeus').value = ''; } desenhar(); };
   if ($('#catDeus')) $('#catDeus').onchange = e => { deus = e.target.value; desenhar(); };
@@ -4351,6 +4472,7 @@ function viewAssistente() {
         <label class="campo"><span>Conceito</span><input class="inp" id="wzConc" data-wz="conceito" value="${esc(f.conceito)}" placeholder="ex.: hacker de rua que virou vigilante"></label>
         <div class="campo"><span>Raça</span><div class="wz-racas">${racasParaEscolha().map(r => `<button type="button" class="wz-raca ${(f.racaId || '__humano') === r.id || (!f.racaId && f.raca === r.nome) ? 'on' : ''}" data-a="wzRaca" data-id="${r.id}" aria-pressed="${f.raca === r.nome}"><b>${esc(r.nome)}</b><small>${(r.habs || []).map(h => esc(habRot(h))).join(' · ')}</small></button>`).join('')}</div>
           <small class="dica">A raça define dados iniciais, vantagens e complicações raciais. Mudar de raça refaz atributos e perícias.</small></div>
+        ${seletorDistrito(f, 'wiz')}
         <div class="campo"><span>Estágio inicial</span><div class="seg wz-posto">${POSTOS.map(([n]) => `<button type="button" class="seg-b ${(w.posto || 'Novato') === n ? 'on' : ''}" data-a="wzPosto" data-v="${n}" aria-pressed="${(w.posto || 'Novato') === n}">${n}</button>`).join('')}</div>
           <small class="dica">${(w.posto || 'Novato') === 'Novato' ? 'Personagem iniciante, sem progressos.' : `A criação segue as regras de Novato. Ao terminar, a ficha recebe <b>${avancosDoPosto(w.posto)} progressos</b> para chegar a ${esc(w.posto)}.`}</small></div>
         <label class="campo"><span>História curta (opcional)</span><textarea class="inp" id="wzHist" data-wz="historia" rows="3">${esc(f.historia)}</textarea></label>
@@ -4537,7 +4659,7 @@ function viewMestre() {
   </div></details>`;
 
   /* fichas de jogadores */
-  const pcs = S.fichas.slice().sort((a, b) => (a.nome || '').localeCompare(b.nome || ''));
+  const pcs = S.fichas.slice().sort((a, b) => (a.nome || '').localeCompare(b.nome || '', 'pt', { numeric: true }));
   const fichas = `<details class="box" data-k="gm.fichas" ${aberto('gm.fichas', true)}><summary class="box-h"><span>Fichas dos jogadores</span><span class="box-res">${pcs.length}</span></summary><div class="box-c">
     <div class="add-linha"><label class="campo linha"><span>Criar para</span><select class="inp" id="gmDonoNova"><option value="-">Sem dono (guardar)</option>${jogadores.map(u => `<option value="${esc(u)}">${esc(nomeDe(u))}</option>`).join('')}<option value="${esc(S.user.uname)}">Eu (mestre)</option></select></label><button class="btn pri sm" data-a="gmCriarFicha">${ICO.mais} Criar ficha de jogador</button></div>
     <div class="pc-grade">${pcs.map(f0 => {
@@ -4564,7 +4686,7 @@ function viewMestre() {
   </div></details>`;
 
   /* NPCs */
-  const npcs = S.npcs.slice().sort((a, b) => (a.nome || '').localeCompare(b.nome || ''));
+  const npcs = S.npcs.slice().sort((a, b) => (a.nome || '').localeCompare(b.nome || '', 'pt', { numeric: true }));
   const npcBox = `<details class="box" data-k="gm.npcs" ${aberto('gm.npcs', true)}><summary class="box-h"><span>Fichas dos NPCs</span><span class="box-res">${npcs.length}</span></summary><div class="box-c">
     <div class="add-linha"><button class="btn pri sm" data-a="npcNovo">${ICO.mais} Novo NPC</button><button class="btn sec sm" data-a="importarFichas" title="Importar NPCs e personagens de um arquivo de texto">Importar de texto</button><button class="btn sec sm" data-a="bestiario" title="Criaturas prontas do capítulo 6 do livro">Bestiário do livro</button><select class="inp" id="npcModelo" aria-label="Modelo de NPC"><option value="">A partir de um modelo…</option>${NPC_MODELOS.map((m, i) => `<option value="${i}">${esc(m.nome)}</option>`).join('')}</select><button class="btn sec sm" data-a="npcDoModelo">Criar do modelo</button></div>
     <div class="npc-grade">${npcs.map(n => `<div class="npc-cel"><button class="npc-card" data-a="npcAbrir" data-id="${n.id}">${quadro(n.retrato, 'retrato mini', `<span class="ret-vazio">${esc((n.nome || '?')[0])}</span>`)}<span><b>${esc(n.nome || 'NPC')}</b><small>${n.carta === 'selvagem' ? '★ Carta Selvagem' : 'Extra'} · APA ${n.aparar} · RES ${n.res}${+n.arm ? `(${n.arm})` : ''}</small>${n.feridas || n.abalado ? `<small class="txt-perigo">${n.abalado ? 'Abalado ' : ''}${n.feridas ? n.feridas + ' ferim.' : ''}</small>` : ''}</span></button><button class="btn ico sm fant npc-copiar bt-copiar" data-a="copiarModal" data-tipo="npc" data-id="${n.id}" title="Copiar para outra campanha" aria-label="Copiar para outra campanha">${ICO.copiar}</button></div>`).join('') || '<p class="vazio">Nenhum NPC. Crie um ou use um modelo.</p>'}</div>
@@ -4805,7 +4927,7 @@ A.iniciarSessao = async () => {
 'use strict';
 
 S.racas = [];
-const racasVisiveis = () => S.racas.filter(r => S.gm || r.visivel !== false).sort((a, b) => (a.nome || '').localeCompare(b.nome || ''));
+const racasVisiveis = () => S.racas.filter(r => S.gm || r.visivel !== false).sort((a, b) => (a.nome || '').localeCompare(b.nome || '', 'pt', { numeric: true }));
 /* raças disponíveis para a ficha: as da campanha ou, se não houver nenhuma, o Humano padrão */
 function racasParaEscolha() {
   const l = racasVisiveis();
@@ -4818,7 +4940,7 @@ function cartaRaca(r) {
 
 /* ---------- área do mestre ---------- */
 function boxRacas() {
-  const l = S.racas.slice().sort((a, b) => (a.nome || '').localeCompare(b.nome || ''));
+  const l = S.racas.slice().sort((a, b) => (a.nome || '').localeCompare(b.nome || '', 'pt', { numeric: true }));
   return `<details class="box" data-k="gm.racas" ${aberto('gm.racas', true)}><summary class="box-h"><span>Raças</span><span class="box-res">${l.length} na campanha</span></summary><div class="box-c">
     <p class="dica">Crie raças com o sistema do livro: cada raça começa com +2 pontos de habilidades positivas; positivas extras são pagas com negativas. Os jogadores escolhem a raça no assistente de criação.</p>
     <div class="add-linha"><button class="btn pri sm" data-a="racaNova">${ICO.mais} Nova raça</button><button class="btn sec sm" data-a="racaImportar">Importar raças do livro</button></div>
@@ -4834,14 +4956,20 @@ A.racaVis = el => { const r = S.racas.find(x => x.id === el.dataset.id); if (r) 
 A.racaExcluir = async el => { const r = S.racas.find(x => x.id === el.dataset.id); if (!r || !await confirmar(`Excluir a raça <b>${esc(r.nome)}</b>? Fichas que já usam continuam com uma cópia das habilidades.`, 'Excluir')) return; await D.del(cpath('racas/' + r.id)); };
 A.racaImportar = () => {
   const ja = new Set(S.racas.map(r => (r.nome || '').toLowerCase()));
-  abrirModal(`<p class="dica">Escolha as raças de exemplo do capítulo 1. Depois você pode editar cada uma.</p><div class="pilha">${RACAS_LIVRO.map((r, i) => `<label class="chk bloco"><input type="checkbox" value="${i}" ${ja.has(r.nome.toLowerCase()) ? 'disabled' : 'checked'}> <b>${esc(r.nome)}</b> <small>${r.habs.map(habRot).map(esc).join(' · ')}</small></label>`).join('')}</div>
-    <div class="modal-acoes"><button class="btn fant" data-a="fecharModal">Cancelar</button><button class="btn pri" id="riOk">Importar</button></div>`, { titulo: 'Raças do livro', cls: 'largo' });
+  const grupo = (id, tit, dica, lista) => `<section class="ri-grupo"><div class="ri-cab"><b>${tit}</b><span class="flex1"></span><button type="button" class="btn fant sm" data-ri-todos="${id}">Marcar todos</button></div><p class="dica">${dica}</p>
+    <div class="pilha">${lista.map((r, i) => `<label class="chk bloco"><input type="checkbox" value="${id}:${i}" ${ja.has(r.nome.toLowerCase()) ? 'disabled' : ''}> <b>${esc(r.nome)}</b> <small>${ja.has(r.nome.toLowerCase()) ? '(já existe)' : esc((r.habs || []).map(habRot).join(' · '))}</small></label>`).join('')}</div></section>`;
+  abrirModal(`${grupo('livro', 'Livro básico', 'Raças de exemplo do capítulo 1. Depois você pode editar cada uma.', RACAS_LIVRO)}
+    ${grupo('jv', 'Jogos Vorazes · Distritos de Panem', 'Cada distrito vira uma “raça”: o jogador escolhe o distrito na criação e ganha uma das três vantagens dele de graça.', RACAS_JV)}
+    <div class="modal-acoes"><button class="btn fant" data-a="fecharModal">Cancelar</button><button class="btn pri" id="riOk">Importar</button></div>`, { titulo: 'Importar raças', cls: 'largo' });
+  $$('[data-ri-todos]').forEach(b => b.onclick = () => { const cs = $$(`#modal input[value^="${b.dataset.riTodos}:"]:not(:disabled)`); const marcar = cs.some(c => !c.checked); cs.forEach(c => c.checked = marcar); b.textContent = marcar ? 'Desmarcar' : 'Marcar todos'; });
   $('#riOk').onclick = async () => {
-    const sel = $$('#modal input:checked:not(:disabled)').map(i => RACAS_LIVRO[+i.value]);
+    const sel = $$('#modal input:checked:not(:disabled)').map(i => { const [g, k] = i.value.split(':'); return (g === 'jv' ? RACAS_JV : RACAS_LIVRO)[+k]; });
+    if (!sel.length) { toast('Marque pelo menos uma raça.'); return; }
     for (const r of sel) await D.set(cpath('racas/' + uid('rc')), { nome: r.nome, desc: r.desc, habs: clone(r.habs), orcamento: 2, visivel: true, arte: null, criadoEm: Date.now() });
     fecharModal(); toast(`${sel.length} raça(s) importada(s).`, 'ok');
   };
 };
+
 A.racaNova = () => editarRaca({ nome: 'Nova raça', desc: '', habs: [], orcamento: 2, visivel: true, arte: null });
 A.racaEditar = el => { const r = S.racas.find(x => x.id === el.dataset.id); if (r) editarRaca(clone(r)); };
 
@@ -4900,6 +5028,17 @@ function editarRaca(r) {
 }
 
 /* ---------- aplicar raça à ficha ---------- */
+/* seletor da vantagem grátis do distrito (assistente e modo de edição) */
+function seletorDistrito(f, ctx) {
+  const e = f.racaDados ? racaEf(f.racaDados) : null; if (!e || !e.distrito) return '';
+  const ops = vantsDoDistrito(e.distrito); if (!ops.length) return '';
+  return `<div class="campo dist-esc"><span>Vantagem grátis do Distrito ${esc(e.distrito)}</span><div class="dist-ops">${ops.map(v => `<label class="dist-op ${f.racaEscolha === v[0] ? 'on' : ''}"><input type="radio" name="distEsc-${ctx}" value="${esc(v[0])}" data-c="racaEscolha" data-ctx="${ctx}" ${f.racaEscolha === v[0] ? 'checked' : ''}><b>${esc(v[0])}</b><small>${esc(v[3])}</small></label>`).join('')}</div>
+    <small class="dica">As outras duas podem ser compradas depois com progressos. Tributos de outros distritos não podem pegá-las.</small></div>`;
+}
+CH.racaEscolha = el => {
+  const f = el.dataset.ctx === 'wiz' ? S.wiz && S.wiz.f : S.edicao; if (!f || !f.racaDados) return;
+  f.racaEscolha = el.value; aplicarRaca(f, { ...f.racaDados, id: f.racaId || '__humano' }); render();
+};
 function snapshotRaca(r) { return r ? { nome: r.nome, desc: r.desc || '', habs: clone(r.habs || []), arte: r.arte || null } : null; }
 /* aplica os efeitos de criação: dados iniciais, cartas e armas naturais.
    reset=true (assistente) refaz atributos e perícias a partir da raça. */
@@ -4922,6 +5061,12 @@ function aplicarRaca(f, r, { reset = false } = {}) {
   e.poderes.forEach(n => { const x = PODERES.find(v => v[0] === n); if (!x) return; const it = itemDoCatalogo('poderes', x); it.racial = true; it.nota = 'Poder inato da raça'; f.poderes.push(it); });
   if (e.poderes.length && !f.arcano.tipo) { f.arcano = { ...f.arcano, tipo: 'Dom (racial)', pericia: f.arcano.pericia || 'foco', ppMax: f.arcano.ppMax || 15, pp: f.arcano.pp || 15 }; }
   e.armas.forEach(a => f.armas.push({ id: uid('a'), nome: a.nome, dano: a.dano, pa: a.pa, alcance: '', cdt: '1', notas: 'Arma Natural (raça)', pericia: 'lutar', racial: true }));
+  /* distrito (Jogos Vorazes): uma das vantagens do distrito, de graça */
+  if (e.distrito) {
+    const ops = vantsDoDistrito(e.distrito);
+    const x = ops.find(v => v[0] === f.racaEscolha) || ops[0];
+    if (x) { const it = itemDoCatalogo('vantagens', x); it.racial = true; it.nota = 'Vantagem do distrito (grátis)'; f.vantagens.push(it); f.racaEscolha = x[0]; }
+  } else delete f.racaEscolha;
   return f;
 }
 
@@ -4932,7 +5077,7 @@ function secaoRaca(f, src, ed) {
   const carta = r ? cartaRaca(r) : null;
   return `<details class="box" data-k="f.raca" ${aberto('f.raca', true)}><summary class="box-h"><span>Raça</span><span class="box-res">${esc(src.raca || '—')}</span></summary><div class="box-c">
     ${ed ? `<div class="add-linha"><select class="inp" id="edRacaSel" aria-label="Raça"><option value="">Sem raça definida</option>${opts.map(x => `<option value="${x.id}" ${src.racaId === x.id || (!src.racaId && src.raca === x.nome) ? 'selected' : ''}>${esc(x.nome)}</option>`).join('')}</select><button class="btn sm sec" data-a="edAplicarRaca">Aplicar raça</button></div>
-      <p class="dica">Aplicar troca as habilidades raciais da ficha: cartas de vantagem e complicação raciais, poderes inatos e armas naturais. Atributos e perícias não mudam.</p>` : ''}
+      <p class="dica">Aplicar troca as habilidades raciais da ficha: cartas de vantagem e complicação raciais, poderes inatos e armas naturais. Atributos e perícias não mudam.</p>${seletorDistrito(src, 'ed')}` : ''}
     ${r && modoCartas() === 'lista' ? racaLista(f, r) : r ? `<div class="raca-ficha"><button class="carta-btn" data-a="verRaca" aria-label="Ampliar raça">${cartaHtml(carta, { mini: true })}</button>
       <ul class="raca-habs-lista">${(r.habs || []).map(h => `<li><b>${esc(habRot(h))}</b><small>${esc((HAB_RACIAIS[h.k] || {}).desc || '')}</small></li>`).join('')}</ul></div>` : '<p class="vazio">Sem habilidades raciais.</p>'}
   </div></details>`;
@@ -6525,7 +6670,7 @@ function viewGaleria() {
   const p = S.gal.pasta && S.pastas.find(x => x.id === S.gal.pasta);
   if (p && galVer(p)) return viewPasta(p);
   S.gal.pasta = null;
-  const vis = S.pastas.filter(galVer).sort((a, b) => (a.nome || '').localeCompare(b.nome || ''));
+  const vis = S.pastas.filter(galVer).sort((a, b) => (a.nome || '').localeCompare(b.nome || '', 'pt', { numeric: true }));
   const card = p => {
     const imgs = galImgs(p.id); const prev = imgs.filter(i => !i.oculta).slice(0, 3);
     return `<button class="pasta" data-a="galAbrir" data-id="${p.id}">
@@ -6713,7 +6858,7 @@ A.copiarModal = async el => {
   try { camps = await D.list('camps', { where: [['membros', 'array-contains', S.user.uname]] }); }
   catch (e) { camps = (S.camps || []).slice(); }
   const ok = camps.filter(c => c.id !== S.campId && (c.membros || []).includes(S.user.uname) && (tipo === 'ficha' || c.mestre === S.user.uname))
-    .sort((a, b) => (a.nome || '').localeCompare(b.nome || ''));
+    .sort((a, b) => (a.nome || '').localeCompare(b.nome || '', 'pt', { numeric: true }));
   const nome = doc.nome || 'Sem nome';
   if (!ok.length) {
     abrirModal(`<p>${tipo === 'ficha' ? 'Você não participa de nenhuma outra campanha.' : 'Você não é mestre de nenhuma outra campanha.'}</p><div class="modal-acoes"><button class="btn pri" data-a="fecharModal">Ok</button></div>`, { titulo: `Copiar ${T.nome} para outra campanha` });

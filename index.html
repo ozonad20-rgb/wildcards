@@ -1246,7 +1246,7 @@ body.escudo-on { overflow: hidden; }
 .topo-rol svg { width: 18px; height: 18px; }
 .topo-rol .badge { position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--verm); color: #fff; font-size: 11px; line-height: 18px; text-align: center; }
 .topo-escudo.on { background: var(--papel); color: var(--tinta); }
-@media (min-width: 761px) { #rolw .rol-bolha { display: none; } }
+
 @media (max-width: 760px) {
   #toasts { top: 64px; right: 8px; left: 8px; width: auto; }
   .topo-rol { display: none; }
@@ -1325,6 +1325,15 @@ body.escudo-on { overflow: hidden; }
 .carta.sem-arte .carta-arte { height: 10px; border: 0; }
 .carta.sem-arte .carta-arte .quadro { height: 10px; }
 .carta.sem-arte .arte-vazia { display: none; }
+
+/* ---------- v9: rolagens de volta ao quadradinho flutuante (canto inferior esquerdo); avisos no canto inferior direito ---------- */
+#rolw { left: 18px; right: auto; }
+#toasts { top: auto; bottom: 18px; right: 18px; left: auto; flex-direction: column; }
+.toast.sai { transform: translateY(8px); }
+@media (max-width: 760px) {
+  #rolw { left: 10px; }
+  #toasts { top: auto; bottom: 84px; right: 8px; left: 72px; width: auto; }
+}
 </style>
 </head>
 <body data-view="carregando">
@@ -2949,7 +2958,7 @@ function topoBase(meio = '', esquerda = '') {
   return `<header class="topo">
     ${esquerda || `<div class="marca-p" aria-label="Wild Card"><b>WILD</b><span>CARD</span></div>`}
     <div class="topo-meio">${meio}</div>
-    <div class="topo-user">${S.camp && S.view === 'camp' ? `<button class="btn fant topo-escudo topo-rol" data-a="rolToggle" title="Histórico de rolagens e rolador de dados" aria-expanded="${!S.rolW.min}">${ICO.dado}<span>Rolagens</span><b class="badge" ${S.naoLidas && S.rolW.min ? '' : 'hidden'}>${S.naoLidas || ''}</b></button>` : ''}${S.camp && S.view === 'camp' ? `<button class="btn fant topo-escudo topo-regras" data-a="resumoRegras" title="Resumo das regras, com busca" aria-expanded="false">${typeof ICO_LIVRO !== "undefined" ? ICO_LIVRO : ""}<span>Regras</span></button>` : ''}${S.gm && S.camp && S.view === 'camp' ? `<button class="btn fant topo-escudo" data-a="escudo" aria-expanded="${!!(S.escudo && S.escudo.aberto)}" title="Escudo do Mestre: regras rápidas (Shift + E)">${typeof ICO_ESCUDO !== 'undefined' ? ICO_ESCUDO : ''}<span>Escudo</span></button>` : ''}<span class="avatar" aria-hidden="true">${esc((S.user.nome || '?')[0].toUpperCase())}</span><span class="topo-nome">${esc(S.user.nome)}<small>${S.user.email ? esc(S.user.email) : '@' + esc(S.user.uname)}</small></span>
+    <div class="topo-user">${S.camp && S.view === 'camp' ? `<button class="btn fant topo-escudo topo-regras" data-a="resumoRegras" title="Resumo das regras, com busca" aria-expanded="false">${typeof ICO_LIVRO !== "undefined" ? ICO_LIVRO : ""}<span>Regras</span></button>` : ''}${S.gm && S.camp && S.view === 'camp' ? `<button class="btn fant topo-escudo" data-a="escudo" aria-expanded="${!!(S.escudo && S.escudo.aberto)}" title="Escudo do Mestre: regras rápidas (Shift + E)">${typeof ICO_ESCUDO !== 'undefined' ? ICO_ESCUDO : ''}<span>Escudo</span></button>` : ''}<span class="avatar" aria-hidden="true">${esc((S.user.nome || '?')[0].toUpperCase())}</span><span class="topo-nome">${esc(S.user.nome)}<small>${S.user.email ? esc(S.user.email) : '@' + esc(S.user.uname)}</small></span>
       <button class="btn ico fant" data-a="sairConta" title="Sair da conta" aria-label="Sair da conta">${ICO.sair}</button></div>
   </header>`;
 }
